@@ -88,6 +88,5 @@ jump={
 [rendering]
 
 rendering_device/driver.windows="d3d12"
-renderer/rendering_method="gl_compatibility"
 shading/overrides/force_lambert_over_burley.mobile=false
 anti_aliasing/quality/msaa_3d=1

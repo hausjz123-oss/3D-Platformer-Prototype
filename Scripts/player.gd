@@ -16,11 +16,14 @@ var health := 8
 var is_cam_up := false
 var is_cam_down := false
 var is_cam_middle := true
+@onready var health_bar_bg: ColorRect = $Control/HealthBar_BG
+@onready var health_bar_meter: ColorRect = $Control/HealthBar_Meter
 
 var xForm : Transform3D = global_transform
 
 func _ready() -> void:
 	preload("res://Scenes/menu_game_over.tscn")
+	update_healthbar()
 
 
 func _physics_process(delta: float) -> void:
@@ -46,6 +49,7 @@ func _physics_process(delta: float) -> void:
 	# Handle jump.
 	handle_jump()
 
+	# TODO: Make movement not suck so much like how it does now with all that turning and stuff
 	# Get the input direction and handle the movement/deceleration.
 	var direction := (camera_controller.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	if direction:
@@ -56,7 +60,7 @@ func _physics_process(delta: float) -> void:
 		#print(horizontal_velocity.length())
 		if (is_on_floor()):
 			var turn_speed = 0.1
-			turn_speed = remap(horizontal_velocity.length(), 0, SPEED, PI*2, 0.1 )
+			turn_speed = remap(horizontal_velocity.length(), 0, SPEED, PI*2, 0.14)
 			forward_rotation = rotate_toward(rotation.y, -PI/2 - Vector2(direction.x,direction.z).angle(), turn_speed)
 		
 			velocity = (Vector3(0,0,-1)* SPEED).rotated(Vector3(0,1,0),forward_rotation)
@@ -77,8 +81,7 @@ func _physics_process(delta: float) -> void:
 	#print(health)
 	
 	align_with_floor()
-	$CollisionShape3D.global_transform = $CollisionShape3D.global_transform.interpolate_with(xForm, 0.5)
-	$CollisionShape3D.position = Vector3(0,0.5,0)
+	
 	move_and_slide()
 	
 	
@@ -89,12 +92,15 @@ func align_with_floor():
 		xForm.basis.y = get_floor_normal()
 		xForm.basis.x = -xForm.basis.z.cross(get_floor_normal())
 		xForm.basis = xForm.basis.orthonormalized()
+	$CollisionShape3D.global_transform = $CollisionShape3D.global_transform.interpolate_with(xForm, 0.5)
+	$CollisionShape3D.position = Vector3(0,0.5,0)
 
 func handle_jump():
 	#TODO changee the jumping mechanic to work in up_direction and for holding jump mechanic
 	if Input.is_action_just_pressed("jump") and is_on_floor():
-		$Sound_Jump.play()
-		velocity.y = JUMP_VELOCITY
+		$Sound_Jump.play()		
+		velocity = velocity.slide(get_floor_normal())
+		velocity += get_floor_normal() * JUMP_VELOCITY
 
 func handle_camera():
 	if (Input.is_action_just_pressed("cam_left")):
@@ -138,10 +144,14 @@ func kill():
 func hurt(damage : int):
 	$Sound_Hurt.play()
 	health -= damage
+	health = clamp(health, 0, 8)
+	update_healthbar()
 	if health <= 0: kill()
 
 func coin_collect():
-	pass
+	health += 1
+	health = clamp(health, 0, 8)
+	update_healthbar()
 
 func _on_death_plane_body_entered(body: Node3D) -> void:
 	print("death")
@@ -157,3 +167,5 @@ func bounce_off_enemy(_enemy : CharacterBody3D, direction : Vector3):
 		velocity = direction*JUMP_VELOCITY * 0.7
 	velocity += vel_h_before
 	
+func update_healthbar():
+	health_bar_meter.size.x = remap(health, 0, 8, 0, health_bar_bg.size.x)

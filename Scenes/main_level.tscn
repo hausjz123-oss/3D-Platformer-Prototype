@@ -53,7 +53,6 @@ compositor = SubResource("Compositor_ugdbb")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=676037741]
 transform = Transform3D(0.78672826, 0.40553805, 0.4654005, -0.6130586, 0.60151696, 0.512188, -0.072234556, -0.68827057, 0.72184896, 0, 5.104773, 0)
-light_energy = 0.366
 light_bake_mode = 0
 shadow_enabled = true
 
