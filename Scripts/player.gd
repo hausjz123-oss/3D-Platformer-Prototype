@@ -56,7 +56,7 @@ func _physics_process(delta: float) -> void:
 		#velocity.x = direction.x * SPEED
 		#velocity.z = direction.z * SPEED
 		var vertical_velocity = velocity.y
-		var horizontal_velocity = velocity.slide(Vector3(0,1,0))
+		var horizontal_velocity = velocity.slide(get_floor_normal())
 		#print(horizontal_velocity.length())
 		if (is_on_floor()):
 			var turn_speed = 0.1

@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cr22ecfyl0psy"]
+
+[ext_resource type="Script" uid="uid://deuplqsyx1yn2" path="res://Scripts/event_handler_kills.gd" id="1_jqp6h"]
+
+[node name="EventHandler_Kills" type="Node3D" unique_id=1918740693]
+script = ExtResource("1_jqp6h")

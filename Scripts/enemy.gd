@@ -80,8 +80,6 @@ func kill():
 	direction = Vector3.ZERO
 	speed = 0.0
 	GlobalScript.enemies -= 1
-	if GlobalScript.enemies <= 0:
-		get_tree().change_scene_to_file("res://Scenes/menu_win.tscn")
 
 func _on_hurtbox_body_entered(body: Node3D) -> void:
 	if !body.is_in_group("Players"): pass

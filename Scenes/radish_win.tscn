@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://6jj67r34oe3p"]
+
+[ext_resource type="Script" uid="uid://xnxfjs31v1bi" path="res://Scripts/radish_win.gd" id="1_6tbjj"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_384fj"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_384fj"]
+radius = 0.34033203
+height = 1.0678711
+
+[node name="Radish_Win" type="Area3D" unique_id=859997241]
+collision_mask = 2
+script = ExtResource("1_6tbjj")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1432935350]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41767323, 0)
+shape = SubResource("SphereShape3D_384fj")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=32852546]
+transform = Transform3D(1, 0, 0, 0, 0.8899873, 0.4559854, 0, -0.4559854, 0.8899873, 0, 0.46606445, 0)
+mesh = SubResource("CapsuleMesh_384fj")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

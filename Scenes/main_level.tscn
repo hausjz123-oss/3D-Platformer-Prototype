@@ -6,9 +6,12 @@
 [ext_resource type="PackedScene" uid="uid://cfwpwal7i7smp" path="res://Scenes/player.tscn" id="3_5erdv"]
 [ext_resource type="MeshLibrary" uid="uid://dcqbopw4xroyp" path="res://Assets/MeshLibraries/World-Blocks-V1-MeshLibrary.res" id="4_a2ia3"]
 [ext_resource type="PackedScene" uid="uid://dhg6dsd7sjc1e" path="res://Scenes/coin.tscn" id="4_qbrl8"]
-[ext_resource type="PackedScene" uid="uid://1syahr13y3jv" path="res://Scenes/enemy.tscn" id="6_236hc"]
 [ext_resource type="PackedScene" uid="uid://b0iccmw37oa4g" path="res://Scenes/movable_platform_2x2.tscn" id="7_lwkuy"]
 [ext_resource type="AudioStream" uid="uid://by0bmnmnexber" path="res://Assets/Music/Level-RetroBeat.ogg" id="9_ha3dl"]
+[ext_resource type="PackedScene" uid="uid://b4lrtvs5mr5r4" path="res://Scenes/door_locked.tscn" id="10_2jcip"]
+[ext_resource type="PackedScene" uid="uid://dikj4hm4f1mri" path="res://Scenes/enemy_simple.tscn" id="10_f3gli"]
+[ext_resource type="PackedScene" uid="uid://cr22ecfyl0psy" path="res://Scenes/event_handler_kills.tscn" id="11_2jcip"]
+[ext_resource type="PackedScene" uid="uid://6jj67r34oe3p" path="res://Scenes/radish_win.tscn" id="12_6l6h0"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_kbr16"]
 sky_top_color = Color(0.6862745, 0.45490196, 0.6431373, 1)
@@ -95,24 +98,28 @@ transform = Transform3D(0.8278486, -0.2704563, 0.49144718, 0.5511544, 0.55519116
 
 [node name="Enemies" type="Node3D" parent="." unique_id=1825877565]
 
-[node name="Enemy" parent="Enemies" unique_id=266517468 instance=ExtResource("6_236hc")]
+[node name="Enemy" parent="Enemies" unique_id=266517468 node_paths=PackedStringArray("event_handler") instance=ExtResource("10_f3gli")]
 transform = Transform3D(0.20993768, 0, -0.9777148, 0, 1, 0, 0.9777148, 0, 0.20993768, 5.278011, 0.02862713, -0.12956667)
+event_handler = NodePath("../../EventHandler_Kills")
 
-[node name="Enemy2" parent="Enemies" unique_id=1334834329 instance=ExtResource("6_236hc")]
+[node name="Enemy2" parent="Enemies" unique_id=246373881 node_paths=PackedStringArray("event_handler") instance=ExtResource("10_f3gli")]
 transform = Transform3D(-0.73689693, 0, -0.6760053, 0, 1, 0, 0.6760053, 0, -0.73689693, 3.789781, 0.028626569, -2.75809)
 fall_off_ledges = false
+event_handler = NodePath("../../EventHandler_Kills")
 
-[node name="Enemy4" parent="Enemies" unique_id=804892533 instance=ExtResource("6_236hc")]
+[node name="Enemy3" parent="Enemies" unique_id=725488439 node_paths=PackedStringArray("event_handler") instance=ExtResource("10_f3gli")]
 transform = Transform3D(-0.043056905, 0, -0.99907273, 0, 1, 0, 0.99907273, 0, -0.043056905, 9.128782, -0.97137344, 1.1030028)
 fall_off_ledges = false
+event_handler = NodePath("../../EventHandler_Kills")
 
-[node name="Enemy5" parent="Enemies" unique_id=1247905166 instance=ExtResource("6_236hc")]
+[node name="Enemy4" parent="Enemies" unique_id=1774079318 node_paths=PackedStringArray("event_handler") instance=ExtResource("10_f3gli")]
 transform = Transform3D(-0.043056905, 0, -0.99907273, 0, 1, 0, 0.99907273, 0, -0.043056905, 0.51422787, 0.503214, -1.2195358)
 fall_off_ledges = false
+event_handler = NodePath("../../EventHandler_Kills")
 
-[node name="Enemy3" parent="Enemies" unique_id=847877231 instance=ExtResource("6_236hc")]
+[node name="Enemy5" parent="Enemies" unique_id=296535510 node_paths=PackedStringArray("event_handler") instance=ExtResource("10_f3gli")]
 transform = Transform3D(0.81716835, 0, -0.5763869, 0, 1, 0, 0.5763869, 0, 0.81716835, 5.593769, 0.26634607, -4.5636125)
-velocity = Vector3(-1.729173, 0, 2.4515224)
+event_handler = NodePath("../../EventHandler_Kills")
 
 [node name="Moving_Platforms" type="Node3D" parent="." unique_id=1750365357]
 
@@ -129,5 +136,19 @@ transition_from = 1
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=999900459]
 stream = ExtResource("9_ha3dl")
+
+[node name="Door_Locked" parent="." unique_id=1823039427 instance=ExtResource("10_2jcip")]
+transform = Transform3D(3.9168224, 0, 0, 0, 2.784196, 0, 0, 0, 1, -3.0370002, -2.3841858e-07, -7.9742174)
+
+[node name="EventHandler_Kills" parent="." unique_id=1918740693 node_paths=PackedStringArray("enemies", "door") instance=ExtResource("11_2jcip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0042856, 0, -6.647328)
+enemies = [NodePath("../Enemies/Enemy"), NodePath("../Enemies/Enemy2"), NodePath("../Enemies/Enemy3"), NodePath("../Enemies/Enemy4"), NodePath("../Enemies/Enemy5")]
+door = NodePath("../Door_Locked")
+
+[node name="Radish_Win" parent="." unique_id=859997241 instance=ExtResource("12_6l6h0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5718732, 4.6643176, -14.367669)
+
+[node name="Radish_Win2" parent="." unique_id=1270553913 instance=ExtResource("12_6l6h0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2299623, 0.16431831, -5.9329877)
 
 [connection signal="body_entered" from="DeathPlane" to="Player" method="_on_death_plane_body_entered"]

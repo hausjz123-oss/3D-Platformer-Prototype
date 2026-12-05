@@ -7,3 +7,6 @@ func _ready() -> void:
 	preload("res://Scenes/menu_win.tscn")
 	GlobalScript.enemies = num_enemies
 	$AudioStreamPlayer.play()
+
+func win():
+	get_tree().change_scene_to_file("res://Scenes/menu_win.tscn")
