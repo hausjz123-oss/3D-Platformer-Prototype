@@ -2,7 +2,7 @@
 
 [ext_resource type="FontFile" uid="uid://bqv2cv1txr8nu" path="res://Assets/Fonts/Modak/Modak-Regular.ttf" id="1_msdu1"]
 [ext_resource type="Script" uid="uid://dithy2xcks2vt" path="res://Scripts/menu_win.gd" id="1_xewbt"]
-[ext_resource type="Texture2D" uid="uid://dpu62utf2ft6o" path="res://Assets/images/image-screen-win.png" id="2_n5tr2"]
+[ext_resource type="Texture2D" uid="uid://23u263lg1dm6" path="res://Assets/images/menu_win_render.png" id="2_xewbt"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_n5tr2"]
 bg_color = Color(0, 0, 0, 0)
@@ -25,6 +25,15 @@ offset_right = 1162.0
 offset_bottom = 657.0
 color = Color(0.7647059, 1, 1, 1)
 
+[node name="TextureRect" type="TextureRect" parent="ColorRect" unique_id=1397868338]
+layout_mode = 0
+offset_left = -52.0
+offset_top = 2.0
+offset_right = 1176.4445
+offset_bottom = 693.0
+texture = ExtResource("2_xewbt")
+expand_mode = 1
+
 [node name="Label" type="Label" parent="." unique_id=771649428]
 layout_mode = 0
 offset_left = 180.0
@@ -41,15 +50,6 @@ theme_override_constants/shadow_outline_size = 11
 theme_override_fonts/font = ExtResource("1_msdu1")
 theme_override_font_sizes/font_size = 185
 text = "YOU WIN!"
-
-[node name="TextureRect" type="TextureRect" parent="." unique_id=1397868338]
-layout_mode = 0
-offset_left = 24.0
-offset_top = -68.0
-offset_right = 1113.7778
-offset_bottom = 545.0
-texture = ExtResource("2_n5tr2")
-expand_mode = 1
 
 [node name="Button_MainMenu" type="Button" parent="." unique_id=1435199224]
 layout_mode = 0

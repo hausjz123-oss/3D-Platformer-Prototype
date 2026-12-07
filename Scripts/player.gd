@@ -19,6 +19,7 @@ var is_cam_middle := true
 @onready var health_bar_bg: ColorRect = $Control/HealthBar_BG
 @onready var health_bar_meter: ColorRect = $Control/HealthBar_Meter
 
+var falling : bool
 var xForm : Transform3D = global_transform
 
 func _ready() -> void:
@@ -31,14 +32,17 @@ func _physics_process(delta: float) -> void:
 	
 	# handle animations:
 	if is_on_floor() and Input.is_action_just_pressed("jump"):
-		$AnimationPlayer.play("jump")
-	#elif !is_on_floor():
-		#$AnimationPlayer.play("fall")
+		$AnimationPlayer.play("jump_simple_up")
+	elif !is_on_floor() and velocity.dot(get_gravity()) >= 0.0 and !falling:
+		$AnimationPlayer.play("jump_simple_down")
 	elif is_on_floor() and input_dir != Vector2.ZERO:
 		$AnimationPlayer.play("run")
 	elif is_on_floor() and input_dir == Vector2.ZERO:
 		$AnimationPlayer.play("idle")
 	
+	if !is_on_floor() and velocity.dot(get_gravity()) >= 0.0:
+		falling = true
+	else: falling = false
 	
 	# handle camera
 	handle_camera()
@@ -166,6 +170,7 @@ func bounce_off_enemy(_enemy : CharacterBody3D, direction : Vector3):
 	else:
 		velocity = direction*JUMP_VELOCITY * 0.7
 	velocity += vel_h_before
+	$AnimationPlayer.play("jump_simple_up")
 	
 func update_healthbar():
 	health_bar_meter.size.x = remap(health, 0, 8, 0, health_bar_bg.size.x)

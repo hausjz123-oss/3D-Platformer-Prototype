@@ -2,7 +2,7 @@
 
 [ext_resource type="FontFile" uid="uid://bqv2cv1txr8nu" path="res://Assets/Fonts/Modak/Modak-Regular.ttf" id="1_on203"]
 [ext_resource type="Script" uid="uid://b51kvna2342v6" path="res://Scripts/menu_game_over.gd" id="1_xlyw6"]
-[ext_resource type="Texture2D" uid="uid://d3al44ww3jndh" path="res://Assets/images/image-screen-gameover.png" id="3_5tk05"]
+[ext_resource type="Texture2D" uid="uid://w2uofbeciphg" path="res://Assets/images/menu_game_over_render.png" id="3_xlyw6"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m3e5q"]
 bg_color = Color(0, 0, 0, 0)
@@ -44,11 +44,11 @@ text = "GAME OVER!"
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=873025769]
 layout_mode = 0
-offset_left = -2.0
-offset_top = -91.0
-offset_right = 1155.3334
-offset_bottom = 560.0
-texture = ExtResource("3_5tk05")
+offset_left = -43.0
+offset_top = -6.0
+offset_right = 1114.3334
+offset_bottom = 645.0
+texture = ExtResource("3_xlyw6")
 expand_mode = 1
 
 [node name="Button_MainMenu" type="Button" parent="." unique_id=1765577863]

@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://b4lrtvs5mr5r4" path="res://Scenes/door_locked.tscn" id="10_2jcip"]
 [ext_resource type="PackedScene" uid="uid://dikj4hm4f1mri" path="res://Scenes/enemy_simple.tscn" id="10_f3gli"]
 [ext_resource type="PackedScene" uid="uid://cr22ecfyl0psy" path="res://Scenes/event_handler_kills.tscn" id="11_2jcip"]
-[ext_resource type="PackedScene" uid="uid://6jj67r34oe3p" path="res://Scenes/radish_win.tscn" id="12_6l6h0"]
+[ext_resource type="PackedScene" uid="uid://6jj67r34oe3p" path="res://Scenes/turnip_win.tscn" id="12_6l6h0"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_kbr16"]
 sky_top_color = Color(0.6862745, 0.45490196, 0.6431373, 1)
