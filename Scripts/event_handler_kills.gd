@@ -11,8 +11,9 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	print(kills)
-	print(enemies.size())
+	#print(kills)
+	#print(enemies.size())
+	pass
 
 func inc():
 	kills += 1

@@ -20,6 +20,11 @@ var is_cam_middle := true
 @onready var health_bar_meter: ColorRect = $Control/HealthBar_Meter
 
 var falling : bool
+var jump_direction := up_direction
+var jump_init_speed : float
+var jump_speed_deceleration := 9.81
+var jump_release_deceleration := 4 # what we divide by (default: 4)
+var jumping : bool
 var xForm : Transform3D = global_transform
 
 func _ready() -> void:
@@ -51,7 +56,7 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	# Handle jump.
-	handle_jump()
+	handle_jump(delta)
 
 	# TODO: Make movement not suck so much like how it does now with all that turning and stuff
 	# Get the input direction and handle the movement/deceleration.
@@ -99,12 +104,30 @@ func align_with_floor():
 	$CollisionShape3D.global_transform = $CollisionShape3D.global_transform.interpolate_with(xForm, 0.5)
 	$CollisionShape3D.position = Vector3(0,0.5,0)
 
-func handle_jump():
-	#TODO changee the jumping mechanic to work in up_direction and for holding jump mechanic
+func handle_jump(delta):
+	#TODO nerf slope-jumps so they're not too OP going up and too terrible going down
+	# jumping := state after jumping
+	if is_on_floor(): 
+		jumping = false
+	
+	# initial jump from floor
 	if Input.is_action_just_pressed("jump") and is_on_floor():
+		jumping = true
 		$Sound_Jump.play()		
 		velocity = velocity.slide(get_floor_normal())
-		velocity += get_floor_normal() * JUMP_VELOCITY
+		
+		jump_direction = get_floor_normal().normalized()
+		jump_init_speed = velocity.slide(get_floor_normal()).length() * 0.25 + 4.0 #change the 42.0 if it's a double jump
+		velocity += (velocity.project(get_floor_normal()).length() + jump_init_speed) * jump_direction
+	# rising higher when holding jump after initial jump
+	elif Input.is_action_pressed("jump") and jumping:
+		print("rising")
+		print(jump_init_speed)
+		jump_init_speed = clamp(jump_init_speed-jump_speed_deceleration*delta, 0.0, jump_init_speed)
+		velocity += jump_init_speed*delta * jump_direction
+	# releasing jump during the jump-rising
+	elif jumping and !falling:
+		velocity.y = move_toward(velocity.y, 0, velocity.y*(jump_release_deceleration-1)/jump_release_deceleration*delta)
 
 func handle_camera():
 	if (Input.is_action_just_pressed("cam_left")):

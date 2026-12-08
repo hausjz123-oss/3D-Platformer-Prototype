@@ -66,4 +66,20 @@ theme_override_font_sizes/font_size = 71
 theme_override_styles/focus = SubResource("StyleBoxFlat_vgh0h")
 text = "PLAY"
 
+[node name="Button_LevelSelect" type="Button" parent="." unique_id=1091605982]
+layout_mode = 0
+offset_left = 712.0
+offset_top = 355.0
+offset_right = 999.0
+offset_bottom = 471.0
+theme_override_colors/font_color = Color(0.9684151, 0.6105247, 0.93550736, 1)
+theme_override_colors/font_focus_color = Color(0, 0.827451, 0.83137256, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(0, 0.827451, 0.83137256, 1)
+theme_override_fonts/font = ExtResource("1_vgh0h")
+theme_override_font_sizes/font_size = 71
+theme_override_styles/focus = SubResource("StyleBoxFlat_vgh0h")
+text = "level select"
+
 [connection signal="pressed" from="Button_Play" to="." method="_on_button_play_pressed"]
+[connection signal="pressed" from="Button_LevelSelect" to="." method="_on_button_level_select_pressed"]
