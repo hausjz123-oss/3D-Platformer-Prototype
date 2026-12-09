@@ -1,0 +1,85 @@
+[gd_scene format=3 uid="uid://cf0schkegquif"]
+
+[ext_resource type="Script" uid="uid://cqgw6jbkg0k65" path="res://Scripts/attached_scripts/menu_level_select.gd" id="1_f6db7"]
+[ext_resource type="Texture2D" uid="uid://cdaqpakhsbhmy" path="res://Assets/images/menu_title_render.png" id="2_vsmfi"]
+[ext_resource type="FontFile" uid="uid://bqv2cv1txr8nu" path="res://Assets/Fonts/Modak/Modak-Regular.ttf" id="3_epxna"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4fb16"]
+bg_color = Color(0, 0, 0, 0)
+border_color = Color(0, 0, 0, 0)
+
+[node name="menu_levelSelect" type="Control" unique_id=384747143]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_f6db7")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=982390626]
+layout_mode = 0
+offset_left = -15.0
+offset_top = -9.0
+offset_right = 1158.0
+offset_bottom = 654.0
+color = Color(1, 0.21960784, 1, 0.3372549)
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=4041349]
+layout_mode = 0
+offset_left = 27.0
+offset_top = -3.0
+offset_right = 1198.0
+offset_bottom = 660.0
+texture = ExtResource("2_vsmfi")
+expand_mode = 1
+
+[node name="Label" type="Label" parent="." unique_id=719468812]
+layout_mode = 0
+offset_left = 512.0
+offset_top = 12.0
+offset_right = 1424.0
+offset_bottom = 147.0
+theme_override_colors/font_color = Color(1, 0.8039216, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.5136728, 0.8883569, 0.845741, 1)
+theme_override_colors/font_outline_color = Color(0.83688617, 0.61660004, 1, 1)
+theme_override_constants/shadow_offset_x = 10
+theme_override_constants/shadow_offset_y = 13
+theme_override_constants/outline_size = 29
+theme_override_constants/shadow_outline_size = 16
+theme_override_fonts/font = ExtResource("3_epxna")
+theme_override_font_sizes/font_size = 89
+text = "CHOOSE LEVEL"
+
+[node name="Button_DEV" type="Button" parent="." unique_id=1652533479]
+layout_mode = 0
+offset_left = 820.0
+offset_top = 163.0
+offset_right = 1107.0
+offset_bottom = 279.0
+theme_override_colors/font_color = Color(0.9684151, 0.6105247, 0.93550736, 1)
+theme_override_colors/font_focus_color = Color(0, 0.827451, 0.83137256, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(0, 0.827451, 0.83137256, 1)
+theme_override_fonts/font = ExtResource("3_epxna")
+theme_override_font_sizes/font_size = 71
+theme_override_styles/focus = SubResource("StyleBoxFlat_4fb16")
+text = "DEV"
+
+[node name="Button_back_to_title" type="Button" parent="." unique_id=1833352895]
+layout_mode = 0
+offset_left = 736.0
+offset_top = 423.0
+offset_right = 1144.0
+offset_bottom = 539.0
+theme_override_colors/font_color = Color(0.9684151, 0.6105247, 0.93550736, 1)
+theme_override_colors/font_focus_color = Color(0, 0.827451, 0.83137256, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(0, 0.827451, 0.83137256, 1)
+theme_override_fonts/font = ExtResource("3_epxna")
+theme_override_font_sizes/font_size = 71
+theme_override_styles/focus = SubResource("StyleBoxFlat_4fb16")
+text = "back to title"
+
+[connection signal="pressed" from="Button_DEV" to="." method="_on_button_dev_pressed"]
+[connection signal="pressed" from="Button_back_to_title" to="." method="_on_button_back_to_title_pressed"]

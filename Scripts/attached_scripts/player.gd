@@ -1,0 +1,199 @@
+extends CharacterBody3D
+
+
+@export var SPEED = 3.0
+@export var JUMP_VELOCITY = 7
+@onready var camera_controller_target_rotation_y := 0.0
+var cam_up_pos := Vector3(0,1,1.2)
+var cam_middle_pos := Vector3(0,2,4)
+var cam_down_pos := Vector3(0,4,6)
+@onready var camera_target_target_position := cam_middle_pos
+
+@onready var camera_controller: Node3D = $Camera_Controller
+var forward_rotation := rotation.y
+var health := 8
+#TODO: do all the cam_up etc. stuff with ENUMS instead?
+var is_cam_up := false
+var is_cam_down := false
+var is_cam_middle := true
+@onready var health_bar_bg: ColorRect = $Hud/HealthBar_BG
+@onready var health_bar_meter: ColorRect = $Hud/HealthBar_Meter
+
+var falling : bool
+var jump_direction := up_direction
+var jump_init_speed : float
+var jump_speed_deceleration := 9.81
+var jump_release_deceleration := 4 # what we divide by (default: 4)
+var jumping : bool
+var xForm : Transform3D = global_transform
+
+func _ready() -> void:
+	preload("res://Scenes/menus/menu_game_over.tscn")
+	update_healthbar()
+
+func _physics_process(delta: float) -> void:
+	var input_dir := Input.get_vector("left", "right", "forward", "backward")
+	
+	# handle animations:
+	if is_on_floor() and Input.is_action_just_pressed("jump"):
+		$AnimationPlayer.play("Bunny-Version-1/jump_simple_up")
+	elif !is_on_floor() and velocity.dot(get_gravity()) >= 0.0 and !falling:
+		$AnimationPlayer.play("Bunny-Version-1/jump_simple_down")
+	elif is_on_floor() and input_dir != Vector2.ZERO:
+		$AnimationPlayer.play("Bunny-Version-1/run")
+	elif is_on_floor() and input_dir == Vector2.ZERO:
+		$AnimationPlayer.play("Bunny-Version-1/idle")
+	
+	if !is_on_floor() and velocity.dot(get_gravity()) >= 0.0:
+		falling = true
+	else: falling = false
+	
+	# handle camera
+	handle_camera()
+	
+	# Add the gravity.
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+	# Handle jump.
+	handle_jump(delta)
+
+	# TODO: Make movement not suck so much like how it does now with all that turning and stuff
+	# Get the input direction and handle the movement/deceleration.
+	var direction := (camera_controller.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	if direction:
+		#velocity.x = direction.x * SPEED
+		#velocity.z = direction.z * SPEED
+		var vertical_velocity = velocity.y
+		var horizontal_velocity = velocity.slide(get_floor_normal())
+		#print(horizontal_velocity.length())
+		if (is_on_floor()):
+			var turn_speed = 0.1
+			turn_speed = remap(horizontal_velocity.length(), 0, SPEED, PI*2, 0.14)
+			forward_rotation = rotate_toward(rotation.y, -PI/2 - Vector2(direction.x,direction.z).angle(), turn_speed)
+		
+			velocity = (Vector3(0,0,-1)* SPEED).rotated(Vector3(0,1,0),forward_rotation)
+		else:
+			forward_rotation = rotate_toward(rotation.y, -PI/2 - Vector2(direction.x,direction.z).angle(), 0.3)
+			velocity.x = move_toward(velocity.x, direction.x*SPEED, 0.2)
+			velocity.z = move_toward(velocity.z, direction.z*SPEED, 0.2)
+		velocity.y = vertical_velocity
+	else:
+		if (is_on_floor()):
+			velocity.x = move_toward(velocity.x, 0, 0.2)
+			velocity.z = move_toward(velocity.z, 0, 0.2)
+		if (!is_on_floor()):
+			velocity.x = move_toward(velocity.x, 0, 0.05)
+			velocity.z = move_toward(velocity.z, 0, 0.05)
+	rotation.y = forward_rotation
+	
+	#print(health)
+	
+	align_with_floor()
+	
+	move_and_slide()
+	
+	
+
+func align_with_floor():
+	xForm = global_transform
+	if (is_on_floor()):
+		xForm.basis.y = get_floor_normal()
+		xForm.basis.x = -xForm.basis.z.cross(get_floor_normal())
+		xForm.basis = xForm.basis.orthonormalized()
+	$CollisionShape3D.global_transform = $CollisionShape3D.global_transform.interpolate_with(xForm, 0.5)
+	$CollisionShape3D.position = Vector3(0,0.5,0)
+
+func handle_jump(delta):
+	#TODO nerf slope-jumps so they're not too OP going up and too terrible going down
+	# jumping := state after jumping
+	if is_on_floor(): 
+		jumping = false
+	
+	# initial jump from floor
+	if Input.is_action_just_pressed("jump") and is_on_floor():
+		jumping = true
+		$Sound_Jump.play()		
+		velocity = velocity.slide(get_floor_normal())
+		
+		jump_direction = get_floor_normal().normalized()
+		jump_init_speed = velocity.slide(get_floor_normal()).length() * 0.25 + 4.0 #change the 42.0 if it's a double jump
+		velocity += (velocity.project(get_floor_normal()).length() + jump_init_speed) * jump_direction
+	# rising higher when holding jump after initial jump
+	elif Input.is_action_pressed("jump") and jumping:
+		print("rising")
+		print(jump_init_speed)
+		jump_init_speed = clamp(jump_init_speed-jump_speed_deceleration*delta, 0.0, jump_init_speed)
+		velocity += jump_init_speed*delta * jump_direction
+	# releasing jump during the jump-rising
+	elif jumping and !falling:
+		velocity.y = move_toward(velocity.y, 0, velocity.y*(jump_release_deceleration-1)/jump_release_deceleration*delta)
+
+func handle_camera():
+	if (Input.is_action_just_pressed("cam_left")):
+		camera_controller_target_rotation_y = (camera_controller_target_rotation_y - deg_to_rad(45))
+	
+	if (Input.is_action_just_pressed("cam_right")):
+		camera_controller_target_rotation_y = (camera_controller_target_rotation_y + deg_to_rad(45))
+	
+	if (Input.is_action_just_pressed("cam_up")):
+		if is_cam_middle:
+			camera_target_target_position = cam_up_pos
+			is_cam_up = true
+			is_cam_middle = false
+		if is_cam_down:
+			is_cam_middle = true
+			is_cam_down = false
+			camera_target_target_position = cam_middle_pos
+	
+	if (Input.is_action_just_pressed("cam_down")):
+		if is_cam_middle:
+			camera_target_target_position = cam_down_pos
+			is_cam_down = true
+			is_cam_middle = false
+		if is_cam_up:
+			is_cam_middle = true
+			is_cam_up = false
+			camera_target_target_position = cam_middle_pos
+	
+	$Camera_Controller.rotation.y = lerp($Camera_Controller.rotation.y, camera_controller_target_rotation_y, 0.15)
+	$Camera_Controller/Camera_Target.position = lerp($Camera_Controller/Camera_Target.position, camera_target_target_position, 0.15)
+	
+	# update camera position
+	$Camera_Controller.position = lerp($Camera_Controller.position, position, 0.15)
+	#TODO: clamp the camera distance from player so player is still in view even when going super fast
+	# TODO: possibly make camera snap and stop when it lerps close enough, so we don't move infinitessimally small
+func kill():
+	$Sound_Death.play()
+	await get_tree().create_timer(1).timeout
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://Scenes/menus/menu_game_over.tscn")
+
+func hurt(damage : int):
+	$Sound_Hurt.play()
+	health -= damage
+	health = clamp(health, 0, 8)
+	update_healthbar()
+	if health <= 0: kill()
+
+func coin_collect():
+	health += 1
+	health = clamp(health, 0, 8)
+	update_healthbar()
+
+func _on_death_plane_body_entered(body: Node3D) -> void:
+	print("death")
+	if body == self:
+		kill()
+
+func bounce_off_enemy(_enemy : CharacterBody3D, direction : Vector3):
+	# TODO maybe add parameter "bounce_strength" ir something and incorporate that.
+	var vel_h_before := velocity.slide(direction)
+	if Input.is_action_pressed("jump"):
+		velocity = direction*JUMP_VELOCITY * 1.2
+	else:
+		velocity = direction*JUMP_VELOCITY * 0.7
+	velocity += vel_h_before
+	$AnimationPlayer.play("Bunny-Version-1/jump_simple_up")
+	
+func update_healthbar():
+	health_bar_meter.size.x = remap(health, 0, 8, 0, health_bar_bg.size.x)
