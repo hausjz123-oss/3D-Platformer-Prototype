@@ -63,17 +63,17 @@ func _physics_process(delta: float) -> void:
 	# Handle jump.
 	handle_jump(delta)
 
+	# TODO fix turning
 	# Get the input direction and handle the movement/deceleration.
 	var direction := (camera_controller.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	if direction:
 		var vertical_velocity = velocity.y
 		var horizontal_velocity = velocity.slide(get_floor_normal())
 		if (is_on_floor()):
-			var turn_speed : float
-			turn_speed = remap(horizontal_velocity.length(), 0, top_speed, PI*2, turn_speed_ground*delta)
+			var turn_speed = remap(horizontal_velocity.length(), 0, top_speed, PI*2, turn_speed_ground*delta)
 			forward_rotation = rotate_toward(rotation.y, -PI/2 - Vector2(direction.x,direction.z).angle(), turn_speed)
 			
-			#velocity = horizontal_velocity.move_toward((Vector3.FORWARD * SPEED).rotated(Vector3.UP,forward_rotation), delta*SPEED)
+			#velocity = (Vector3.FORWARD.rotated(Vector3.UP, forward_rotation)*velocity.length()).move_toward(Vector3.FORWARD.rotated(Vector3.UP, forward_rotation)*top_speed, move_speed_ground*delta)
 			velocity = velocity.move_toward((Vector3.FORWARD * top_speed).rotated(Vector3.UP,forward_rotation), move_speed_ground*delta)
 		else:
 			forward_rotation = rotate_toward(rotation.y, -PI/2 - Vector2(direction.x,direction.z).angle(), turn_speed_air*delta)
@@ -188,7 +188,7 @@ func _on_death_plane_body_entered(body: Node3D) -> void:
 		kill()
 
 func bounce_off_enemy(_enemy : CharacterBody3D, direction : Vector3):
-	# TODO maybe add parameter "bounce_strength" ir something and incorporate that.
+	# TODO maybe add parameter "bounce_strength" or something and incorporate that.
 	var vel_h_before := velocity.slide(direction)
 	if Input.is_action_pressed("jump"):
 		velocity = direction*JUMP_VELOCITY * 1.2
