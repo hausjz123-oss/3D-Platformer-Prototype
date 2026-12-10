@@ -1,8 +1,14 @@
 extends CharacterBody3D
 
 
-@export var SPEED = 3.0
+@export var top_speed = 5.0
+@export var move_speed_ground := 20.0
+@export var move_speed_air := 15.0
+@export var move_deceleration_ground := 14
+@export var move_deceleration_air := 3.5
 @export var JUMP_VELOCITY = 7
+@export var turn_speed_ground := 10
+@export var turn_speed_air := 20
 @onready var camera_controller_target_rotation_y := 0.0
 var cam_up_pos := Vector3(0,1,1.2)
 var cam_middle_pos := Vector3(0,2,4)
@@ -57,36 +63,31 @@ func _physics_process(delta: float) -> void:
 	# Handle jump.
 	handle_jump(delta)
 
-	# TODO: Make movement not suck so much like how it does now with all that turning and stuff
 	# Get the input direction and handle the movement/deceleration.
 	var direction := (camera_controller.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	if direction:
-		#velocity.x = direction.x * SPEED
-		#velocity.z = direction.z * SPEED
 		var vertical_velocity = velocity.y
 		var horizontal_velocity = velocity.slide(get_floor_normal())
-		#print(horizontal_velocity.length())
 		if (is_on_floor()):
-			var turn_speed = 0.1
-			turn_speed = remap(horizontal_velocity.length(), 0, SPEED, PI*2, 0.14)
+			var turn_speed : float
+			turn_speed = remap(horizontal_velocity.length(), 0, top_speed, PI*2, turn_speed_ground*delta)
 			forward_rotation = rotate_toward(rotation.y, -PI/2 - Vector2(direction.x,direction.z).angle(), turn_speed)
-		
-			velocity = (Vector3(0,0,-1)* SPEED).rotated(Vector3(0,1,0),forward_rotation)
+			
+			#velocity = horizontal_velocity.move_toward((Vector3.FORWARD * SPEED).rotated(Vector3.UP,forward_rotation), delta*SPEED)
+			velocity = velocity.move_toward((Vector3.FORWARD * top_speed).rotated(Vector3.UP,forward_rotation), move_speed_ground*delta)
 		else:
-			forward_rotation = rotate_toward(rotation.y, -PI/2 - Vector2(direction.x,direction.z).angle(), 0.3)
-			velocity.x = move_toward(velocity.x, direction.x*SPEED, 0.2)
-			velocity.z = move_toward(velocity.z, direction.z*SPEED, 0.2)
+			forward_rotation = rotate_toward(rotation.y, -PI/2 - Vector2(direction.x,direction.z).angle(), turn_speed_air*delta)
+			velocity.x = move_toward(velocity.x, direction.x*top_speed, move_speed_air*delta)
+			velocity.z = move_toward(velocity.z, direction.z*top_speed, move_speed_air*delta)
 		velocity.y = vertical_velocity
 	else:
 		if (is_on_floor()):
-			velocity.x = move_toward(velocity.x, 0, 0.2)
-			velocity.z = move_toward(velocity.z, 0, 0.2)
+			velocity.x = move_toward(velocity.x, 0, move_deceleration_ground*delta)
+			velocity.z = move_toward(velocity.z, 0, move_deceleration_ground*delta)
 		if (!is_on_floor()):
-			velocity.x = move_toward(velocity.x, 0, 0.05)
-			velocity.z = move_toward(velocity.z, 0, 0.05)
+			velocity.x = move_toward(velocity.x, 0, move_deceleration_air*delta)
+			velocity.z = move_toward(velocity.z, 0, move_deceleration_air*delta)
 	rotation.y = forward_rotation
-	
-	#print(health)
 	
 	align_with_floor()
 	
@@ -104,7 +105,6 @@ func align_with_floor():
 	$CollisionShape3D.position = Vector3(0,0.5,0)
 
 func handle_jump(delta):
-	#TODO nerf slope-jumps so they're not too OP going up and too terrible going down
 	# jumping := state after jumping
 	if is_on_floor(): 
 		jumping = false
@@ -112,12 +112,14 @@ func handle_jump(delta):
 	# initial jump from floor
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		jumping = true
-		$Sound_Jump.play()		
-		velocity = velocity.slide(get_floor_normal())
+		$Sound_Jump.play()
+		if velocity.dot(Vector3.DOWN) > 0.0: jump_direction = Vector3.UP
+		else: jump_direction = get_floor_normal().normalized()
+		jump_init_speed = velocity.slide(Vector3.UP).length() * 0.25 + 4.0 #change the 42.0 if it's a double jump
 		
-		jump_direction = get_floor_normal().normalized()
-		jump_init_speed = velocity.slide(get_floor_normal()).length() * 0.25 + 4.0 #change the 42.0 if it's a double jump
-		velocity += (velocity.project(get_floor_normal()).length() + jump_init_speed) * jump_direction
+		velocity = velocity.slide(Vector3.UP)
+		velocity += jump_init_speed * jump_direction
+		
 	# rising higher when holding jump after initial jump
 	elif Input.is_action_pressed("jump") and jumping:
 		print("rising")

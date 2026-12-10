@@ -69,7 +69,6 @@ shape = SubResource("WorldBoundaryShape3D_384fj")
 
 [node name="Player" parent="." unique_id=254295530 instance=ExtResource("4_spnjm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3213153, 0)
-SPEED = 5.0
 
 [node name="Coins" type="Node3D" parent="." unique_id=1572510038]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4538374, 0)

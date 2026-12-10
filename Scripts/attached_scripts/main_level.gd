@@ -9,4 +9,4 @@ func _ready() -> void:
 	$AudioStreamPlayer.play()
 
 func win():
-	get_tree().change_scene_to_file("res://Scenes/menu_win.tscn")
+	get_tree().change_scene_to_file("res://Scenes/menus/menu_win.tscn")
