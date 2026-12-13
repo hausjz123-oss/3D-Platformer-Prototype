@@ -6,6 +6,7 @@ extends CharacterBody3D
 @export var move_speed_air := 15.0
 @export var move_deceleration_ground := 14
 @export var move_deceleration_air := 3.5
+@export var instant_turn_threshold := 2.0
 @export var JUMP_VELOCITY = 7
 @export var turn_speed_ground := 10
 @export var turn_speed_air := 20
@@ -17,6 +18,7 @@ var cam_down_pos := Vector3(0,4,6)
 
 @onready var camera_controller: Node3D = $Camera_Controller
 var forward_rotation := rotation.y
+var forward_direction := Vector3.FORWARD
 var health := 8
 #TODO: do all the cam_up etc. stuff with ENUMS instead?
 var is_cam_up := false
@@ -32,6 +34,14 @@ var jump_speed_deceleration := 9.81
 var jump_release_deceleration := 4 # what we divide by (default: 4)
 var jumping : bool
 var xForm : Transform3D = global_transform
+
+# ear variables
+@onready var ceiling_ear_col_l: SpringBoneCollisionPlane3D = $CollisionShape3D/Armature/Skeleton3D/ear_spring_sim_L/ceiling_ear_col_L
+@onready var ceiling_ear_ray_l: RayCast3D = $CollisionShape3D/Armature/Skeleton3D/ear_spring_sim_L/ceiling_ear_ray_L
+@onready var ceiling_ear_col_r: SpringBoneCollisionPlane3D = $CollisionShape3D/Armature/Skeleton3D/ear_spring_sim_R/ceiling_ear_col_R
+@onready var ceiling_ear_ray_r: RayCast3D = $CollisionShape3D/Armature/Skeleton3D/ear_spring_sim_R/ceiling_ear_ray_R
+
+
 
 func _ready() -> void:
 	preload("res://Scenes/menus/menu_game_over.tscn")
@@ -50,31 +60,29 @@ func _physics_process(delta: float) -> void:
 	elif is_on_floor() and input_dir == Vector2.ZERO:
 		$AnimationPlayer.play("Bunny-Version-1/idle")
 	
-	if !is_on_floor() and velocity.dot(get_gravity()) >= 0.0:
-		falling = true
-	else: falling = false
-	
 	# handle camera
 	handle_camera()
 	
 	# Add the gravity.
 	if not is_on_floor():
 		velocity += get_gravity() * delta
-	# Handle jump.
-	handle_jump(delta)
-
-	# TODO fix turning
+	
 	# Get the input direction and handle the movement/deceleration.
 	var direction := (camera_controller.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	if direction:
+		if Input.is_action_just_pressed("dev_boost"): 
+			velocity += direction*top_speed*2
+			print("BOOST")
 		var vertical_velocity = velocity.y
 		var horizontal_velocity = velocity.slide(get_floor_normal())
 		if (is_on_floor()):
-			var turn_speed = remap(horizontal_velocity.length(), 0, top_speed, PI*2, turn_speed_ground*delta)
+			var turn_speed : float
+			if horizontal_velocity.length() <= instant_turn_threshold: turn_speed = PI*2
+			else: turn_speed = turn_speed_ground*delta
 			forward_rotation = rotate_toward(rotation.y, -PI/2 - Vector2(direction.x,direction.z).angle(), turn_speed)
-			
-			#velocity = (Vector3.FORWARD.rotated(Vector3.UP, forward_rotation)*velocity.length()).move_toward(Vector3.FORWARD.rotated(Vector3.UP, forward_rotation)*top_speed, move_speed_ground*delta)
-			velocity = velocity.move_toward((Vector3.FORWARD * top_speed).rotated(Vector3.UP,forward_rotation), move_speed_ground*delta)
+			forward_direction = Vector3.FORWARD.rotated(Vector3.UP,forward_rotation)
+			velocity = velocity.rotated(get_floor_normal(), velocity.signed_angle_to(forward_direction, Vector3.UP) * 1.0) # TODO: replace 1.0 by floor_traction
+			velocity = velocity.move_toward(direction*top_speed, move_speed_ground*delta)
 		else:
 			forward_rotation = rotate_toward(rotation.y, -PI/2 - Vector2(direction.x,direction.z).angle(), turn_speed_air*delta)
 			velocity.x = move_toward(velocity.x, direction.x*top_speed, move_speed_air*delta)
@@ -91,10 +99,19 @@ func _physics_process(delta: float) -> void:
 	
 	align_with_floor()
 	
+	# Handle jump.
+	handle_jump(delta)
+	
 	move_and_slide()
 	
+	#update ear position
+	if ceiling_ear_ray_l.is_colliding():
+		ceiling_ear_col_l.global_position = ceiling_ear_ray_l.get_collision_point() + Vector3(0,-0.066,0)
+	else: ceiling_ear_col_l.position.y = 2
+	if ceiling_ear_ray_r.is_colliding():
+		ceiling_ear_col_r.global_position = ceiling_ear_ray_r.get_collision_point() + Vector3(0,-0.066,0)
+	else: ceiling_ear_col_r.position.y = 2
 	
-
 func align_with_floor():
 	xForm = global_transform
 	if (is_on_floor()):
@@ -105,6 +122,11 @@ func align_with_floor():
 	$CollisionShape3D.position = Vector3(0,0.5,0)
 
 func handle_jump(delta):
+	# falling := airborne and moving down
+	if !is_on_floor() and velocity.dot(get_gravity()) >= 0.0:
+		falling = true
+	else: falling = false
+	
 	# jumping := state after jumping
 	if is_on_floor(): 
 		jumping = false

@@ -285,7 +285,7 @@ bones/7/rotation = Quaternion(0.7071068, 5.3385087e-08, 5.3385087e-08, 0.7071068
 bones/7/scale = Vector3(1, 1, 1)
 
 [node name="SpringBoneSimulator3D" type="SpringBoneSimulator3D" parent="Armature/Skeleton3D" unique_id=2044101231]
-transform = Transform3D(5.904654, 0, 0, 0, 5.904654, 0, 0, 0, 5.904654, 0, 0, 0)
+transform = Transform3D(5.904653, 0, 0, 0, 5.904653, 0, 0, 0, 5.904653, 0, 0, 0)
 setting_count = 2
 settings/0/root_bone_name = "antenna_down.L"
 settings/0/root_bone = 2
@@ -334,8 +334,8 @@ settings/1/joints/1/bone = 6
 settings/1/enable_all_child_collisions = true
 settings/1/exclude_collision_count = 0
 
-[node name="SpringBoneCollisionPlane3D" type="SpringBoneCollisionPlane3D" parent="Armature/Skeleton3D/SpringBoneSimulator3D" unique_id=1134135070]
-transform = Transform3D(0.1692973, 5.047259e-09, 0.0045322003, -3.7863472e-09, 0.16935799, -1.3812428e-08, -0.004532187, -1.899053e-15, 0.16929732, 0, 0.107448794, 0)
+[node name="Head_col" type="SpringBoneCollisionPlane3D" parent="Armature/Skeleton3D/SpringBoneSimulator3D" unique_id=1134135070]
+transform = Transform3D(0.16935796, 0, 0, 0, 0.16935799, 0, 0, 0, 0.16935797, 0, 0.107448794, 0)
 
 [node name="lamp" type="BoneAttachment3D" parent="Armature/Skeleton3D" unique_id=251014186]
 transform = Transform3D(1, 0, 1.5099582e-07, 1.5099582e-07, 0, -1, 0, 1, 0, 0, 0.35544628, 0.06349563)
