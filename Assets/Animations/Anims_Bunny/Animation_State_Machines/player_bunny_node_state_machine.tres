@@ -1,0 +1,32 @@
+[gd_resource type="AnimationNodeStateMachine" format=3 uid="uid://dhrvxsfb55xfq"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_twm3q"]
+animation = &"Bunny-Version-1/run"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_fgiwp"]
+animation = &"Bunny-Version-1/skid"
+
+[sub_resource type="AnimationNodeBlendSpace1D" id="AnimationNodeBlendSpace1D_8liwr"]
+blend_point_0/node = SubResource("AnimationNodeAnimation_twm3q")
+blend_point_0/pos = -1.0
+blend_point_0/name = &"Bunny-Version-1_run"
+blend_point_1/node = SubResource("AnimationNodeAnimation_fgiwp")
+blend_point_1/pos = 1.0
+blend_point_1/name = &"Bunny-Version-1_skid"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5cq8p"]
+animation = &"Bunny-Version-1/run"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_2si0u"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_2smwd"]
+advance_mode = 2
+
+[resource]
+states/BlendSpace1D/node = SubResource("AnimationNodeBlendSpace1D_8liwr")
+states/BlendSpace1D/position = Vector2(496.5, 62)
+states/Bunny-Version-1_run/node = SubResource("AnimationNodeAnimation_5cq8p")
+states/Bunny-Version-1_run/position = Vector2(258, 82)
+states/Start/position = Vector2(98, 115)
+transitions = ["Start", "Bunny-Version-1_run", SubResource("AnimationNodeStateMachineTransition_2si0u"), "Bunny-Version-1_run", "BlendSpace1D", SubResource("AnimationNodeStateMachineTransition_2smwd")]
