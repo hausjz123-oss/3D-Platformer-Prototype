@@ -1,7 +1,7 @@
 extends CharacterBody3D
 
 @export var top_speed := 5.0
-@export var move_speed_ground := 20.0
+@export var move_speed_ground := 50.0
 @export var move_speed_air := 15.0
 @export var move_deceleration_ground := 14
 @export var move_deceleration_air := 3.5
@@ -14,7 +14,7 @@ const DEFAULT_GRIP := 1.0
 @export var turnaround_turn_speed_penalty := 1.0
 @export var turnaround_move_speed_penalty := 1.0
 
-enum MoveState { NORMAL, SKID, TURN_AROUND }
+enum MoveState {NORMAL, SKID, TURN_AROUND, CROUCH}
 var move_state := MoveState.NORMAL
 
 @export var skid_min_speed := 4.0       # need at least this speed to skid
@@ -68,10 +68,12 @@ func _physics_process(delta: float) -> void:
 	
 	# handle animations:
 	if !is_on_floor() and velocity.dot(get_gravity()) >= 0.0 and !falling:
+		#TODO fix this animation by changing it to new falling animation and only use this animation her as a transition
 		$AnimationPlayer.play("Bunny-Version-1/jump_simple_down")
 	elif is_on_floor() and move_state == MoveState.NORMAL:
 		if input_dir != Vector2.ZERO:
-			$AnimationPlayer.play("Bunny-Version-1/run")
+			if move_state == MoveState.NORMAL: $AnimationPlayer.play("Bunny-Version-1/run")
+			elif move_state == MoveState.CROUCH: $AnimationPlayer.play("Bunny-Version-1/crawl")
 		elif input_dir == Vector2.ZERO:
 			$AnimationPlayer.play("Bunny-Version-1/idle")
 	
@@ -94,7 +96,7 @@ func _physics_process(delta: float) -> void:
 		
 		
 		
-		# regular walking
+		# regular running
 		if move_state == MoveState.NORMAL:
 			if velocity_plane.length() <= instant_turn_threshold and is_on_floor(): turn_speed = PI*2
 			elif (is_on_floor()):
@@ -131,13 +133,18 @@ func _physics_process(delta: float) -> void:
 					
 			# keep running from running
 			else:
-				velocity_plane = (velocity_plane.rotated(n, velocity_plane.signed_angle_to(forward_direction_plane, n) * get_grip() * delta)) * input_dir.length()
-				var target := direction_plane * top_speed
+				velocity_plane = (velocity_plane.rotated(n, velocity_plane.signed_angle_to(forward_direction_plane, n) * get_grip()* delta))
+				var target : Vector3
+				if velocity_plane == Vector3.ZERO: target = forward_direction_plane * top_speed
+				else: target = velocity_plane.normalized() * top_speed
+				
 				if velocity_plane.length() <= top_speed:
 					velocity_plane = velocity_plane.move_toward(target, move_speed * get_grip())
+					print(velocity_plane.length())
 				else:
 					# over top speed bleed off slowly
 					velocity_plane = velocity_plane.move_toward(target, 2.0 * delta)
+					print(velocity_plane.length())
 		# holding stick back to skid
 		elif move_state == MoveState.SKID:
 			forward_rotation += forward_direction.slide(n).normalized().signed_angle_to(velocity_plane, Vector3.UP)
