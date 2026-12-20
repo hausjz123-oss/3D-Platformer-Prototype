@@ -238,7 +238,7 @@ offset_bottom = 495.0
 text = "cancel"
 
 [node name="Platform_Ice" parent="." unique_id=1447525303 instance=ExtResource("14_emqko")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.978767, 1.7317615, -0.6092129)
+transform = Transform3D(7.9927106, 0, 0, 0, 1, 0, 0, 0, 5.4230165, -44.998226, 1.7317615, -2.6690655)
 
 [connection signal="body_entered" from="DeathPlane" to="Player" method="_on_death_plane_body_entered"]
 [connection signal="pressed" from="Pause_Menu/Button_continue" to="Pause_Menu" method="_on_button_continue_pressed"]
