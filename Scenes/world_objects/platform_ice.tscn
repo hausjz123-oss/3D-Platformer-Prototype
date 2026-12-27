@@ -1,9 +1,7 @@
 [gd_scene format=3 uid="uid://bgpviikcq0cyd"]
 
 [ext_resource type="Texture2D" uid="uid://cq750fh7l2y2w" path="res://icon.svg" id="1_1al4d"]
-
-[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_y631q"]
-friction = 0.19
+[ext_resource type="PhysicsMaterial" uid="uid://brg0en5keha6c" path="res://Assets/SurfaceMaterials/SurfaceMaterial_Ice.tres" id="1_68j3a"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y631q"]
 transparency = 1
@@ -18,7 +16,7 @@ size = Vector3(10, 0.5, 10)
 size = Vector3(10, 0.5, 10)
 
 [node name="Platform_Ice" type="StaticBody3D" unique_id=1447525303]
-physics_material_override = SubResource("PhysicsMaterial_y631q")
+physics_material_override = ExtResource("1_68j3a")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=164769420]
 mesh = SubResource("BoxMesh_00ug4")

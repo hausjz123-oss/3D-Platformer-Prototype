@@ -1,0 +1,10 @@
+[gd_resource type="PhysicsMaterial" script_class="SurfaceMaterial" format=3 uid="uid://brg0en5keha6c"]
+
+[ext_resource type="Script" uid="uid://hocimrjl1tim" path="res://Scripts/stand_alone/Resource Scripts/surface_material.gd" id="1_vecst"]
+
+[resource]
+friction = 0.2
+script = ExtResource("1_vecst")
+slippery = true
+can_skid = false
+metadata/_custom_type_script = "uid://hocimrjl1tim"

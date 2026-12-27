@@ -2,17 +2,33 @@ extends CharacterBody3D
 
 @export var top_speed := 5.0
 @export var move_speed_ground := 50.0
-@export var move_speed_air := 15.0
-@export var move_deceleration_ground := 14
-@export var move_deceleration_air := 3.5
+@export var move_deceleration_ground := 14.0
 @export var instant_turn_threshold := 2.0
+@export var over_top_speed_decel := 2.0
 const DEFAULT_GRIP := 1.0
-@export var grip_air := 0.3
 @export var JUMP_VELOCITY := 5.0
-@export var turn_speed_ground := 10
-@export var turn_speed_air := 10
-@export var turnaround_turn_speed_penalty := 1.0
-@export var turnaround_move_speed_penalty := 1.0
+@export var turn_speed_ground := 10.0
+@export var turn_speed_air := 10.0
+@export var turnaround_turn_speed_penalty := 0.5
+@export var turnaround_move_speed_penalty := 0.5
+@export var side_friction_low_grip := 6.0 # will be multiplied by grip
+
+@export var air_accel_forward := 10.5
+@export var air_accel_side := 6.5
+@export var air_accel_brake := 21.0
+
+@export var maxzone := 0.8
+
+@export var jump_buffer_time := 0.1 # time jump input is remembered
+@export var landing_jump_window := 0.1 # time until we start sliding with losing speed in neural, or until we snap in facing direction when holding stick in a direction.
+@export var landing_slide_time := 0.25 # time until we slide to a stand-still in neutral
+@export var bunny_hop_window := 0.2  # time until we start decelerating on the ground
+const MIN_AIR_TIME := 0.1 # being in the air for less than this doesn't count as landing (prevents weird behavior when walking over small gaps in floor where is_on_floor() return false for a few frames.
+var jump_buffer_timer := 0.0
+var landing_timer := 0.0
+var landing_slide_timer := 0.0
+var bunny_hop_timer := 0.0
+var air_time := 0.0
 
 enum MoveState {NORMAL, SKID, TURN_AROUND, CROUCH}
 var move_state := MoveState.NORMAL
@@ -63,12 +79,11 @@ func _physics_process(delta: float) -> void:
 	if !alive: return
 	var input_dir := Input.get_vector("left", "right", "forward", "backward")
 	var direction := (camera_controller.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-
-	print (input_dir)
+	
 	
 	# handle animations:
 	if !is_on_floor() and velocity.dot(get_gravity()) >= 0.0 and !falling:
-		#TODO fix this animation by changing it to new falling animation and only use this animation her as a transition
+		#TODO fix this animation by changing it to new falling animation and only use this animation here as a transition
 		$AnimationPlayer.play("Bunny-Version-1/jump_simple_down")
 	elif is_on_floor() and move_state == MoveState.NORMAL:
 		if input_dir != Vector2.ZERO:
@@ -77,145 +92,98 @@ func _physics_process(delta: float) -> void:
 		elif input_dir == Vector2.ZERO:
 			$AnimationPlayer.play("Bunny-Version-1/idle")
 	
+	# computations we need
+	var n := get_floor_normal() if is_on_floor() else up_direction
+	var velocity_normal := velocity.project(n)        # "vertical" part
+	var velocity_plane := velocity - velocity_normal  # part along floor / horizontal
+	var grip = get_grip()
+	var high_grip = is_on_floor() and !is_slippery()
+	var skid_allowed = !is_on_floor() or can_skid()
+	if !skid_allowed and (move_state == MoveState.SKID or move_state == MoveState.TURN_AROUND):
+		move_state = MoveState.NORMAL
+		$AnimationPlayer.play("Bunny-Version-1/run")
+	var just_landed := _update_jump_timers(delta)
+	
+	# deadzone calculations
+	var map_deadzone := InputMap.action_get_deadzone("left") # same for all four directions
+	var full_tilt := remap(maxzone, map_deadzone, 1.0, 0.0, 1.0) # maxzone as get_vector sees it (since get_vector is already deadzone'd)
+	var input_strength := minf(input_dir.length() / full_tilt, 1.0) # translate it so maxzone 0.8 actually means stick tilt  0.8 out of 1.0
+	
 	# Add the gravity.
-	velocity += get_gravity() * delta
+	#velocity += get_gravity() * delta
+	var gravity_vector = get_gravity() * delta
+	velocity_normal += gravity_vector.project(n)
+	if !high_grip: velocity_plane += gravity_vector.slide(n)
+	
 	# moving in stick direction
 	if direction:
 		##############
 		if Input.is_action_just_pressed("dev_boost"): 
-			velocity += direction*top_speed*2
+			velocity_plane += direction*top_speed*2
 			print("BOOST")
 		##############
-		
-		var n := get_floor_normal() if is_on_floor() else up_direction
-		var velocity_normal := velocity.project(n)        # "vertical" part
-		var velocity_plane := velocity - velocity_normal  # part along floor / horizontal
-		var turn_speed : float
-		var move_speed : float
+
 		var direction_plane := direction.slide(n).normalized()
-		
-		
+		if landing_timer <= 0.0: # landing timer has run out
+			landing_slide_timer = 0.0 # cancel landing slide.
 		
 		# regular running
 		if move_state == MoveState.NORMAL:
-			if velocity_plane.length() <= instant_turn_threshold and is_on_floor(): turn_speed = PI*2
-			elif (is_on_floor()):
-				turn_speed = turn_speed_ground*delta
-			else: turn_speed = turn_speed_air*delta
-			if is_on_floor():
-				move_speed = move_speed_ground * delta
-			else: move_speed = move_speed_air * delta
-			
-			forward_rotation = rotate_toward(rotation.y, -PI/2 - Vector2(direction.x,direction.z).angle(), turn_speed)
-			forward_direction = Vector3.FORWARD.rotated(Vector3.UP,forward_rotation)
-			var forward_direction_plane := forward_direction.slide(n).normalized()
-			
 			# transition from run to skid
-			if direction_plane.dot(velocity_plane) <= skid_threshold and is_on_floor() and velocity_plane.length() >= skid_min_speed:
+			if direction_plane.dot(velocity_plane.normalized()) <= skid_threshold \
+			and is_on_floor() and velocity_plane.length() >= skid_min_speed \
+			and skid_allowed:
 				move_state = MoveState.SKID
-				$AnimationPlayer.play("Bunny-Version-1/skid")
-				forward_rotation += forward_direction_plane.signed_angle_to(velocity_plane, Vector3.UP)
-				forward_direction = Vector3.FORWARD.rotated(Vector3.UP,forward_rotation)
-				forward_direction_plane = forward_direction.slide(n).normalized()
-				
-				if velocity_plane.length() > skid_end_speed:
-					velocity_plane = velocity_plane.move_toward(Vector3.ZERO, skid_decel * get_grip() * delta)
-				elif direction_plane.dot(forward_direction_plane) <= skid_threshold: 
-					move_state = MoveState.TURN_AROUND
-					forward_rotation += PI
-					forward_direction = Vector3.FORWARD.rotated(Vector3.UP,forward_rotation)
-					rotation.y = forward_rotation
-					$AnimationPlayer.play("Bunny-Version-1/skid_to_turnAround")
-				else:
-					move_state = MoveState.NORMAL
-					$AnimationPlayer.play("Bunny-Version-1/run")
-					velocity_plane = Vector3.ZERO
-					
 			# keep running from running
 			else:
-				velocity_plane = (velocity_plane.rotated(n, velocity_plane.signed_angle_to(forward_direction_plane, n) * get_grip()* delta))
-				var target : Vector3
-				if velocity_plane == Vector3.ZERO: target = forward_direction_plane * top_speed
-				else: target = velocity_plane.normalized() * top_speed
-				
-				if velocity_plane.length() <= top_speed:
-					velocity_plane = velocity_plane.move_toward(target, move_speed * get_grip())
-					print(velocity_plane.length())
-				else:
-					# over top speed bleed off slowly
-					velocity_plane = velocity_plane.move_toward(target, 2.0 * delta)
-					print(velocity_plane.length())
+				velocity_plane = _steer(delta, direction, input_strength, n, velocity_plane, grip, high_grip, 1.0, 1.0, true)
 		# holding stick back to skid
-		elif move_state == MoveState.SKID:
-			forward_rotation += forward_direction.slide(n).normalized().signed_angle_to(velocity_plane, Vector3.UP)
-			forward_direction = Vector3.FORWARD.rotated(Vector3.UP,forward_rotation)
-			$AnimationPlayer.play("Bunny-Version-1/skid")
-			if velocity_plane.length() > skid_end_speed:
-				if direction.slide(n).normalized().dot(velocity_plane) <= skid_threshold and is_on_floor(): 
-					velocity_plane = velocity_plane.move_toward(Vector3.ZERO, skid_decel * get_grip() * delta)
-				else: 
-					move_state = MoveState.NORMAL
-					$AnimationPlayer.play("Bunny-Version-1/run")
-			elif direction.slide(n).normalized().dot(forward_direction.slide(n).normalized()) <= skid_threshold: 
-				move_state = MoveState.TURN_AROUND
-				forward_rotation += PI
-				forward_direction = Vector3.FORWARD.rotated(Vector3.UP,forward_rotation)
-				rotation.y = forward_rotation
-				$AnimationPlayer.play("Bunny-Version-1/skid_to_turnAround")
-			else:
-				move_state = MoveState.NORMAL
-				$AnimationPlayer.play("Bunny-Version-1/run")
-				velocity_plane = Vector3.ZERO
+		if move_state == MoveState.SKID:
+			velocity_plane = skid_step(delta, direction_plane, n, velocity_plane, grip)
 		# turning around 
 		elif move_state == MoveState.TURN_AROUND:
-			turn_speed = turn_speed_ground*delta * turnaround_turn_speed_penalty
-			move_speed = move_speed_ground * delta * turnaround_move_speed_penalty
-			
-			forward_rotation = rotate_toward(rotation.y, -PI/2 - Vector2(direction.x,direction.z).angle(), turn_speed)
-			forward_direction = Vector3.FORWARD.rotated(Vector3.UP,forward_rotation)
-			var forward_direction_plane := forward_direction.slide(n).normalized()
-			
-			velocity_plane = (velocity_plane.rotated(n, velocity_plane.signed_angle_to(forward_direction_plane, n) * get_grip() * delta)) * input_dir.length()
-			var target := direction_plane * top_speed
-			if velocity_plane.length() <= top_speed:
-				velocity_plane = velocity_plane.move_toward(target, move_speed * get_grip())
-			else:
-				# over top speed bleed off slowly
-				velocity_plane = velocity_plane.move_toward(target, 2.0 * delta)
-		velocity = velocity_plane + velocity_normal
-		rotation.y = forward_rotation
+			velocity_plane = _steer(delta, direction, input_strength, n, velocity_plane, grip, high_grip, turnaround_turn_speed_penalty, turnaround_move_speed_penalty, false)
 		
 		
 	# holding neutral
 	else:
-		var n := get_floor_normal() if is_on_floor() else up_direction
-		var velocity_normal := velocity.project(n)        # "vertical" part
-		var velocity_plane := velocity - velocity_normal  # part along floor / horizontal
-		if (is_on_floor()):
-			if move_state == MoveState.NORMAL and velocity_plane.length() >= skid_min_speed:
+		# landing neutral
+		if high_grip and landing_slide_timer > 0.0:
+			move_state = MoveState.NORMAL
+			if landing_timer <= 0.0: # landing timer is the time window with full speed
+				# after that we start losing speed down to 0.0
+				var time_left = maxf(landing_slide_timer-delta, 0.0)
+				# remaps speed: as the time left goes down to 0, speed goes down to 0 with it
+				velocity_plane *= time_left / landing_slide_timer # don't worry about landing_slide_tiemr == 0.0 since code will not reach here in that case.
+				landing_slide_timer = time_left
+		# on floor braking sequence 
+		elif (is_on_floor()):
+			if move_state == MoveState.NORMAL and velocity_plane.length() >= skid_min_speed and skid_allowed:
 				move_state = MoveState.SKID
 				$AnimationPlayer.play("Bunny-Version-1/skid")
-			elif move_state == MoveState.NORMAL:
-				velocity_plane = velocity_plane.move_toward(Vector3.ZERO, move_deceleration_ground*delta)
-				
+			elif move_state == MoveState.NORMAL or move_state == MoveState.TURN_AROUND:
+				velocity_plane = velocity_plane.move_toward(Vector3.ZERO, move_deceleration_ground*grip*delta)
 			
 			if move_state == MoveState.SKID and velocity_plane.length() > skid_end_speed:
 				forward_rotation += forward_direction.slide(n).normalized().signed_angle_to(velocity_plane, Vector3.UP)
 				forward_direction = Vector3.FORWARD.rotated(Vector3.UP,forward_rotation)
-				velocity_plane = velocity_plane.move_toward(velocity_plane.normalized()*skid_end_speed, skid_decel*delta)
+				velocity_plane = velocity_plane.move_toward(velocity_plane.normalized()*skid_end_speed, skid_decel*grip*delta)
 			elif (move_state == MoveState.SKID) and velocity.slide(up_direction).length() <= skid_end_speed:
 				$AnimationPlayer.play("Bunny-Version-1/skid_to_idle")
 				velocity_plane = Vector3.ZERO
+		# in air, no brake
 		else:
 			move_state = MoveState.NORMAL
-			velocity_plane = velocity_plane.move_toward(Vector3.ZERO, move_deceleration_air * delta)
-		velocity = velocity_normal + velocity_plane
-		rotation.y = forward_rotation
+			# no slowdown in air, we keep our speed in neutral
+	
+	# apply our calculations
+	velocity = velocity_plane + velocity_normal 
+	rotation.y = forward_rotation 
 	
 	align_with_floor()
 	
 	# Handle jump.
-	handle_jump(delta, direction)
+	handle_jump(delta, direction, velocity_plane)
 
 	#update ear position
 	handle_ear_physics()
@@ -224,8 +192,6 @@ func _physics_process(delta: float) -> void:
 	handle_camera()
 	
 	move_and_slide()
-	
-	print(move_state)
 
 func align_with_floor():
 	xForm = global_transform
@@ -236,7 +202,7 @@ func align_with_floor():
 	$CollisionShape3D.global_transform = $CollisionShape3D.global_transform.interpolate_with(xForm, 0.5)
 	$CollisionShape3D.position = Vector3(0,0.5,0)
 
-func handle_jump(delta, direction):
+func handle_jump(delta, direction, velocity_plane):
 	# falling := airborne and moving down
 	if !is_on_floor() and velocity.dot(get_gravity()) >= 0.0:
 		falling = true
@@ -251,28 +217,38 @@ func handle_jump(delta, direction):
 		jump_single(delta)
 	elif (move_state == MoveState.SKID):
 		if direction.normalized().dot(forward_direction.normalized()) <= skid_threshold:
-			jump_sideFlip(delta)
+			jump_sideFlip(delta, direction, velocity_plane)
 		else: jump_single(delta)
 	elif (move_state == MoveState.TURN_AROUND):
-		jump_sideFlip(delta)
+		jump_sideFlip(delta, direction, velocity_plane)
 
 
-func get_grip() -> float:
-	if !is_on_floor(): return grip_air
+func get_floor_material() -> PhysicsMaterial:
 	for i in get_slide_collision_count():
 		var c := get_slide_collision(i)
 		if c.get_normal().dot(up_direction) < 0.7:
-			continue  # wall or ceiling, skip
+			continue  # wall or ceiling
 		var body := c.get_collider()
 		if body == null:
 			continue
-		var mat = body.get("physics_material_override")  # Static/Rigid bodies
+		var mat = body.get("physics_material_override")
 		if mat == null:
-			mat = body.get("physics_material")           # GridMap
-		if mat is PhysicsMaterial:
-			return mat.friction
-		return DEFAULT_GRIP
-	return DEFAULT_GRIP
+			mat = body.get("physics_material")  # GridMap
+		return mat as PhysicsMaterial
+	return null
+
+func get_grip() -> float:
+	if !is_on_floor(): return 0.0
+	var mat := get_floor_material()
+	return mat.friction if mat else DEFAULT_GRIP
+
+func is_slippery() -> bool:
+	var mat := get_floor_material() as SurfaceMaterial
+	return mat.slippery if mat else false
+
+func can_skid() -> bool:
+	var mat := get_floor_material() as SurfaceMaterial
+	return mat.can_skid if mat else true
 
 func handle_camera():
 	if (Input.is_action_just_pressed("cam_left")):
@@ -358,7 +334,8 @@ func handle_ear_physics():
 	else: ceiling_ear_col_r.position.y = 2
 
 func jump_single(delta : float):
-	if Input.is_action_just_pressed("jump") and is_on_floor():
+	if _jump_wanted() and is_on_floor():
+		jump_buffer_timer = 0.0 # reset jump buffer when jump actually fires
 		move_state = MoveState.NORMAL
 		jumping = true
 		$Sound_Jump.play()
@@ -375,24 +352,24 @@ func jump_single(delta : float):
 	elif jumping and !falling:
 			velocity.y = move_toward(velocity.y, 0, velocity.y*(jump_release_deceleration-1)/jump_release_deceleration*delta)
 
-func jump_sideFlip(_delta: float):
+func jump_sideFlip(_delta: float, direction : Vector3, velocity_plane : Vector3):
 	# TODO: change code to not scale with horizontal speed and instaed be a set jump height
-	if Input.is_action_just_pressed("jump") and is_on_floor():
+	if _jump_wanted() and is_on_floor():
+		jump_buffer_timer = 0.0 # reset jump buffer when jump actually fires
 		move_state = MoveState.NORMAL
 		jumping = true
 		$Sound_Jump.play()
-		jump_init_speed = velocity.slide(Vector3.UP).length() * 0.25 + 8.0 #change the 42.0 if it's a double jump
-		
+		jump_init_speed = 8.0 # does not scale with move speed
+		if direction: set_facing(yaw_of(direction))
+		else: direction = forward_direction
+		rotation.y = forward_rotation
+		var directional_speed : float
+		if velocity_plane.dot(direction) >= 0.0: 
+			directional_speed = clampf(velocity_plane.project(direction).length(), 0.0, INF)
 		velocity = velocity.slide(Vector3.UP)
 		velocity += jump_init_speed * up_direction
+		velocity = velocity.project(Vector3.UP) + forward_direction * directional_speed
 		$AnimationPlayer.play("Bunny-Version-1/jump_sideFlip")
-		var input_dir := Input.get_vector("left", "right", "forward", "backward")
-		var direction := (camera_controller.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-
-		rotation.y = rotate_toward(rotation.y,forward_direction.signed_angle_to(direction, Vector3.UP), PI*2)
-		var velocity_v = velocity.project(Vector3.UP)
-		#var velocity_h = velocity.slide(Vector3.UP)
-		velocity = velocity_v + Vector3.FORWARD.rotated(Vector3.UP, Vector3.FORWARD.signed_angle_to(direction, Vector3.UP)) * 3.0 # 3.0 := side_flip_horizontal_speed
 
 func _on_animation_player_animation_finished(anim_name: StringName) -> void:
 	if anim_name == "Bunny-Version-1/skid_to_turnAround":
@@ -402,3 +379,144 @@ func _on_animation_player_animation_finished(anim_name: StringName) -> void:
 	if anim_name == "Bunny-Version-1/death":
 		get_tree().paused = false
 		get_tree().change_scene_to_file("res://Scenes/menus/menu_game_over.tscn")
+
+func yaw_of(direction: Vector3) -> float:
+	return -PI/2 - Vector2(direction.x,direction.z).angle()
+
+func set_facing(yaw : float):
+	forward_rotation = yaw
+	forward_direction = Vector3.FORWARD.rotated(Vector3.UP,forward_rotation)
+
+func _steer(delta, direction, input_strength, n, velocity_plane: Vector3, grip, high_grip,
+		  turn_mult, accel_mult, allow_instant_turn) -> Vector3: # returns velocity_plane
+	
+	var turn_rate : float
+	var over_top_decel = over_top_speed_decel
+	if bunny_hop_timer> 0.0: over_top_decel = 0.0 # don't lose speed for a little window to allow for bunny-hopping to preserve speed
+	
+	# instant turn from stand-still
+	if allow_instant_turn and is_on_floor() \
+		and velocity_plane.length() <= instant_turn_threshold:
+		turn_rate = 2*PI
+	
+	# else we turn normally
+	else: 
+		if is_on_floor():
+			turn_rate = turn_speed_ground * delta * turn_mult
+		else: turn_rate = turn_speed_air * delta
+	
+	set_facing(rotate_toward(rotation.y, yaw_of(direction), turn_rate))
+	
+	if !is_on_floor():
+		return _air_move(delta, direction*input_strength, velocity_plane)
+	
+	var forward_plane := forward_direction.slide(n).normalized()
+	
+	# target_speed depends on how strong we push the stick
+	var target_speed = top_speed * input_strength * accel_mult
+	
+	if high_grip:
+		var speed = velocity_plane.length()
+		if speed < target_speed: 
+			speed = move_toward(speed, target_speed, move_speed_ground * grip * accel_mult * delta)
+		elif speed > top_speed: 
+			speed = move_toward(speed, top_speed, over_top_decel * delta)
+		else: # when partially holding stick
+			speed = move_toward(speed, target_speed, move_deceleration_ground * grip * delta)
+		
+		if landing_timer > 0.0 and velocity_plane.length() > instant_turn_threshold:
+			return velocity_plane.normalized() * speed
+		return forward_plane * speed
+	else: # low grip
+		var push_dir = direction.slide(n).normalized() # we're gonna wanna move in stick direction
+		var accel = move_speed_ground * grip * accel_mult
+		var side_friction = side_friction_low_grip * grip
+		var forward_speed = velocity_plane.dot(push_dir) # float
+		var side_speed = velocity_plane - push_dir * forward_speed # vector
+		
+		if forward_speed < target_speed:
+			forward_speed = move_toward(forward_speed, target_speed, accel*delta)
+		side_speed = side_speed.move_toward(Vector3.ZERO, side_friction * delta)
+		velocity_plane = push_dir * forward_speed + side_speed
+		if velocity_plane.length() > top_speed:
+			velocity_plane = velocity_plane.limit_length(maxf(top_speed, velocity_plane.length() - over_top_decel*delta))
+		return velocity_plane
+		
+	# should never reach here
+	#return Vector3.ZERO
+
+func _air_move(delta : float, stick : Vector3, velocity_plane : Vector3) \
+				-> Vector3: #returns velocity_plane
+	var target_speed := top_speed * stick.length()
+	var speed := velocity_plane.length()
+	var move_dir : Vector3
+	if speed > 0.1: move_dir = velocity_plane.normalized() # the 0.1 just means if we're sufficiently slow we'll use stick instead of velocity since velocity might be pointing stupid directions when getting close to 0.0.
+	else:           move_dir = stick.normalized()
+	
+	var along := stick.dot(move_dir) # how much we are holding stick along (and is it forwards or backwards) (as a float)
+	var across := stick - move_dir * along # how we're holding it across (as a vector)
+	
+	if along < 0.0: # holding stick back along (braking)
+		speed += along * air_accel_brake * delta
+	elif speed < target_speed: # in this case along >= 0.0
+		speed = move_toward(speed, target_speed, along*air_accel_forward*delta) 
+	
+	# we scale side_accel with our speed so we don't appear to turn slower at high speeds.
+	# the 1.0 is there so we don't turn ultra slow when we're at low speeds
+	var side_accel := air_accel_side * maxf(speed/top_speed, 1.0)
+	
+	var new_velocity_plane := move_dir * speed + across*side_accel * delta
+	
+	# sideways pushes add velocity (Vectoring). we eliminate it by limiting length.
+	return new_velocity_plane.limit_length(max(speed, target_speed))
+
+func start_turn_around():
+	move_state = MoveState.TURN_AROUND
+	set_facing(forward_rotation + PI)
+	rotation.y = forward_rotation
+	$AnimationPlayer.play("Bunny-Version-1/skid_to_turnAround")
+
+func skid_step(delta, direction_plane, n, velocity_plane, grip:float) -> Vector3: # returns velocity_plane
+	forward_rotation += forward_direction.slide(n).normalized().signed_angle_to(velocity_plane, Vector3.UP)
+	forward_direction = Vector3.FORWARD.rotated(Vector3.UP,forward_rotation)
+	$AnimationPlayer.play("Bunny-Version-1/skid")
+	if velocity_plane.length() > skid_end_speed:
+		if direction_plane.slide(n).normalized().dot(velocity_plane.normalized()) <= skid_threshold and is_on_floor(): 
+			velocity_plane = velocity_plane.move_toward(Vector3.ZERO, skid_decel * grip * delta)
+		else: 
+			move_state = MoveState.NORMAL
+			$AnimationPlayer.play("Bunny-Version-1/run")
+	elif direction_plane.slide(n).normalized().dot(forward_direction.slide(n).normalized()) <= skid_threshold: 
+		start_turn_around()
+	else:
+		move_state = MoveState.NORMAL
+		$AnimationPlayer.play("Bunny-Version-1/run")
+		velocity_plane = Vector3.ZERO
+	return velocity_plane
+
+func _update_jump_timers(delta : float) -> bool: # returns if we landed on that frame
+	jump_buffer_timer = move_toward(jump_buffer_timer, 0.0, delta)
+	landing_timer = move_toward(landing_timer, 0.0, delta)
+	bunny_hop_timer = move_toward(bunny_hop_timer, 0.0, delta)
+	
+	if Input.is_action_just_pressed("jump"):
+		jump_buffer_timer = jump_buffer_time
+	
+	if !is_on_floor():
+		air_time += delta
+		landing_timer = 0.0
+		landing_slide_timer = 0.0
+		bunny_hop_timer = 0.0
+		return false
+	
+	else: # on floor
+		var just_landed := air_time >= MIN_AIR_TIME
+		air_time = 0.0
+		if just_landed:
+			landing_timer = landing_jump_window
+			landing_slide_timer = landing_slide_time
+			bunny_hop_timer = bunny_hop_window
+		return just_landed
+
+func _jump_wanted() -> bool:
+	return Input.is_action_just_pressed("jump") or jump_buffer_timer > 0.0
