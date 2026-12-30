@@ -43,7 +43,7 @@ materials/extract_path=""
 _subresources={
 "animations": {
 "Kick": {
-"save_to_file/enabled": true,
+"save_to_file/enabled": false,
 "save_to_file/fallback_path": "res://Assets/Animations/Anims_Bunny/Kick.res",
 "save_to_file/keep_custom_tracks": "",
 "save_to_file/path": "uid://bbga01tdh0bxs",
@@ -6211,7 +6211,7 @@ _subresources={
 "slices/amount": 0
 },
 "idle": {
-"save_to_file/enabled": true,
+"save_to_file/enabled": false,
 "save_to_file/fallback_path": "res://Assets/Animations/Anims_Bunny/idle.res",
 "save_to_file/keep_custom_tracks": "",
 "save_to_file/path": "uid://cdoccmr8w5v6x",
@@ -8267,7 +8267,7 @@ _subresources={
 "slices/amount": 0
 },
 "jump_simple_down": {
-"save_to_file/enabled": true,
+"save_to_file/enabled": false,
 "save_to_file/fallback_path": "res://Assets/Animations/Anims_Bunny/jump_simple_down.res",
 "save_to_file/keep_custom_tracks": "",
 "save_to_file/path": "uid://bq31pmghah0ia",
@@ -10323,7 +10323,7 @@ _subresources={
 "slices/amount": 0
 },
 "jump_simple_up": {
-"save_to_file/enabled": true,
+"save_to_file/enabled": false,
 "save_to_file/fallback_path": "res://Assets/Animations/Anims_Bunny/jump_simple_up.res",
 "save_to_file/keep_custom_tracks": "",
 "save_to_file/path": "uid://hotbbnr1afm",
@@ -12379,7 +12379,7 @@ _subresources={
 "slices/amount": 0
 },
 "run": {
-"save_to_file/enabled": true,
+"save_to_file/enabled": false,
 "save_to_file/fallback_path": "res://Assets/Animations/Anims_Bunny/run.res",
 "save_to_file/keep_custom_tracks": "",
 "save_to_file/path": "uid://dtdctv46y5xd3",
@@ -18547,7 +18547,7 @@ _subresources={
 "slices/amount": 0
 },
 "wave": {
-"save_to_file/enabled": true,
+"save_to_file/enabled": false,
 "save_to_file/fallback_path": "res://Assets/Animations/Anims_Bunny/wave.res",
 "save_to_file/keep_custom_tracks": "",
 "save_to_file/path": "uid://cnokej66me005",

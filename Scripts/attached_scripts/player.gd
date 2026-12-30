@@ -70,10 +70,10 @@ var jump_release_deceleration := 8 # divisor (TODO: not quite sure this is worki
 var xForm : Transform3D = global_transform
 
 # ear variables
-@onready var ceiling_ear_col_l: SpringBoneCollisionPlane3D = $CollisionShape3D/Armature/Skeleton3D/ear_spring_sim_L/ceiling_ear_col_L
-@onready var ceiling_ear_ray_l: RayCast3D = $CollisionShape3D/Armature/Skeleton3D/ear_spring_sim_L/ceiling_ear_ray_L
-@onready var ceiling_ear_col_r: SpringBoneCollisionPlane3D = $CollisionShape3D/Armature/Skeleton3D/ear_spring_sim_R/ceiling_ear_col_R
-@onready var ceiling_ear_ray_r: RayCast3D = $CollisionShape3D/Armature/Skeleton3D/ear_spring_sim_R/ceiling_ear_ray_R
+@onready var ceiling_ear_col_l: SpringBoneCollisionPlane3D = $CollisionShape3D/Bunny/Armature/Skeleton3D/ear_spring_sim_L/ceiling_ear_col_L
+@onready var ceiling_ear_ray_l: RayCast3D = $CollisionShape3D/Bunny/Armature/Skeleton3D/ear_spring_sim_L/ceiling_ear_ray_L
+@onready var ceiling_ear_col_r: SpringBoneCollisionPlane3D = $CollisionShape3D/Bunny/Armature/Skeleton3D/ear_spring_sim_R/ceiling_ear_col_R
+@onready var ceiling_ear_ray_r: RayCast3D = $CollisionShape3D/Bunny/Armature/Skeleton3D/ear_spring_sim_R/ceiling_ear_ray_R
 
 
 
@@ -105,9 +105,9 @@ func _physics_process(delta: float) -> void:
 	
 	# Add the gravity.
 	#velocity += get_gravity() * delta
-	var gravity_vector = get_gravity() * delta
+	var gravity_vector = get_gravity() * delta * _get_jump_gravity_mult()
 	velocity_normal += gravity_vector.project(n)
-	if !high_grip: velocity_plane += gravity_vector.slide(n)
+	if !high_grip: velocity_plane += gravity_vector.slide(n) # slide down slippery slopes
 	
 	# moving in stick direction
 	if direction:
@@ -327,8 +327,8 @@ func update_healthbar():
 	health_bar_meter.size.x = remap(health, 0, 8, 0, health_bar_bg.size.x)
 
 func handle_ear_physics():
-	$CollisionShape3D/Armature/Skeleton3D/ear_spring_sim_L.external_force.y = remap(health, 8, 0, 0.0, -4.0)
-	$CollisionShape3D/Armature/Skeleton3D/ear_spring_sim_R.external_force.y = remap(health, 8, 0, 0.0, -4.0)
+	$CollisionShape3D/Bunny/Armature/Skeleton3D/ear_spring_sim_L.external_force.y = remap(health, 8, 0, 0.0, -4.0)
+	$CollisionShape3D/Bunny/Armature/Skeleton3D/ear_spring_sim_R.external_force.y = remap(health, 8, 0, 0.0, -4.0)
 	if ceiling_ear_ray_l.is_colliding():
 		ceiling_ear_col_l.global_position = ceiling_ear_ray_l.get_collision_point() + Vector3(0,-0.066,0)
 	else: ceiling_ear_col_l.position.y = 2
@@ -355,7 +355,7 @@ func jump_sideFlip(direction : Vector3, velocity_plane : Vector3):
 
 func jump_longJump(direction : Vector3, velocity_plane : Vector3):
 	jump_state = JumpState.LONG_JUMP
-	jump_init_speed = 3.0
+	jump_init_speed = 3.5 # longJump jump force
 	var directional_speed := clampf(velocity_plane.project(forward_direction).length() * long_jump_speed_bonus, -long_jump_max_speed, long_jump_max_speed) 
 	if direction == Vector3.ZERO: directional_speed = 0.0
 	velocity = jump_init_speed * up_direction + (velocity_plane + direction * directional_speed).limit_length(long_jump_max_speed)
@@ -563,4 +563,9 @@ func _get_jump_turn_mult() -> float:
 		JumpState.SINGLE:    return 1.0
 		JumpState.SIDE_FLIP: return 0.4
 		JumpState.LONG_JUMP: return 0.2
+		_: return 1.0 # default
+
+func _get_jump_gravity_mult() -> float:
+	match jump_state:
+		JumpState.LONG_JUMP: return 0.8
 		_: return 1.0 # default
