@@ -5,8 +5,8 @@ extends CharacterBody3D
 @export var move_deceleration_ground := 14.0
 @export var instant_turn_threshold := 2.0
 @export var long_jump_velocity_threshold := 4.0
-@export var long_jump_speed_bonus := 2.0
-@export var long_jump_max_speed := 10
+@export var long_jump_speed_bonus := 2
+@export var long_jump_max_speed := 8.0
 @export var over_top_speed_decel := 2.0
 const DEFAULT_GRIP := 1.0
 @export var JUMP_VELOCITY := 5.0
@@ -66,8 +66,7 @@ var is_cam_middle := true
 var falling : bool
 var jump_init_speed : float
 var jump_speed_deceleration := 9.81
-var jump_release_deceleration := 4 # what we divide by (default: 4)
-var jumping : bool
+var jump_release_deceleration := 8 # divisor (TODO: not quite sure this is working the way I wanted)
 var xForm : Transform3D = global_transform
 
 # ear variables
@@ -122,7 +121,7 @@ func _physics_process(delta: float) -> void:
 		if landing_timer <= 0.0: # landing timer has run out
 			landing_slide_timer = 0.0 # cancel landing slide.
 		
-		# regular running
+		# regular running / air movement
 		if move_state == MoveState.REGULAR:
 			# transition from run to skid
 			if direction_plane.dot(velocity_plane.normalized()) <= skid_threshold \
@@ -130,11 +129,11 @@ func _physics_process(delta: float) -> void:
 				and skid_allowed:
 				move_state = MoveState.SKID
 			# transition from Regular to Crouch/crawl
-			elif Input.is_action_just_pressed("crouch"):
+			elif Input.is_action_pressed("crouch"):
 				move_state = MoveState.CROUCH
 			# keep running from running
 			else:
-				velocity_plane = _steer(delta, direction, input_strength, n, velocity_plane, grip, high_grip, 1.0, 1.0, true)
+				velocity_plane = _steer(delta, direction, input_strength, n, velocity_plane, grip, high_grip, _get_jump_turn_mult(), 1.0, true)
 		# holding stick back to skid
 		if move_state == MoveState.SKID:
 			if Input.is_action_just_pressed("crouch"):
@@ -152,7 +151,7 @@ func _physics_process(delta: float) -> void:
 			if !Input.is_action_pressed("crouch"):
 				move_state = MoveState.REGULAR
 			else:
-				velocity_plane = _steer(delta, direction, input_strength, n, velocity_plane, grip, high_grip, 1.0, 1.0, true)
+				velocity_plane = _steer(delta, direction, input_strength, n, velocity_plane, grip, high_grip, _get_jump_turn_mult(), 1.0, true)
 		
 	# holding neutral
 	else:
@@ -177,12 +176,14 @@ func _physics_process(delta: float) -> void:
 				if !Input.is_action_pressed("crouch"):
 					move_state = MoveState.REGULAR
 				velocity_plane = velocity_plane.move_toward(Vector3.ZERO, move_deceleration_ground*grip*delta)
-			
-			if move_state == MoveState.SKID and velocity_plane.length() > skid_end_speed:
-				set_facing(forward_rotation + forward_direction.slide(n).normalized().signed_angle_to(velocity_plane, Vector3.UP))
-				velocity_plane = velocity_plane.move_toward(velocity_plane.normalized()*skid_end_speed, skid_decel*grip*delta)
-			elif (move_state == MoveState.SKID) and velocity.slide(up_direction).length() <= skid_end_speed:
-				velocity_plane = Vector3.ZERO
+			elif move_state == MoveState.SKID:
+				if Input.is_action_pressed("crouch"):
+					move_state = MoveState.CROUCH
+				if velocity_plane.length() > skid_end_speed:
+					set_facing(forward_rotation + forward_direction.slide(n).normalized().signed_angle_to(velocity_plane, Vector3.UP))
+					velocity_plane = velocity_plane.move_toward(velocity_plane.normalized()*skid_end_speed, skid_decel*grip*delta)
+				elif velocity.slide(up_direction).length() <= skid_end_speed:
+					velocity_plane = Vector3.ZERO
 		# in air, no brake
 		else:
 			move_state = MoveState.REGULAR
@@ -217,28 +218,14 @@ func align_with_floor():
 
 func handle_jump(delta, direction, velocity_plane):
 	# falling := airborne and moving down
-	if !is_on_floor() and velocity.dot(get_gravity()) >= 0.0:
-		falling = true
-	else: falling = false
+	falling = !is_on_floor() and velocity.dot(get_gravity()) >= 0.0
 	
-	# jumping := state after jumping
-	if is_on_floor(): 
-		jumping = false
+	if is_on_floor(): jump_state = JumpState.NONE
 	
-	# different jumps
-	if move_state == MoveState.REGULAR:
-		jump_single(delta)
-	elif move_state == MoveState.SKID:
-		if direction.normalized().dot(forward_direction.normalized()) <= skid_threshold:
-			jump_sideFlip(delta, direction, velocity_plane)
-		else: jump_single(delta)
-	elif move_state == MoveState.TURN_AROUND:
-		jump_sideFlip(delta, direction, velocity_plane)
-	elif move_state == MoveState.CROUCH:
-		if velocity_plane.length() >= long_jump_velocity_threshold:
-			jump_longJump(delta,direction,velocity_plane)
-		#else: TODO, whatever I decide to put here
-
+	if is_on_floor() and _jump_wanted():
+		jump_start(direction, velocity_plane)
+	elif !falling and jump_state in [JumpState.SINGLE]: # only jumps in this array go higher when held
+		jump_rise(delta)
 
 func get_floor_material() -> PhysicsMaterial:
 	for i in get_slide_collision_count():
@@ -335,7 +322,6 @@ func bounce_off_enemy(_enemy : CharacterBody3D, direction : Vector3):
 	else:
 		velocity = direction*JUMP_VELOCITY * 0.7
 	velocity += vel_h_before
-	start_anim("jump_simple_up")
 	
 func update_healthbar():
 	health_bar_meter.size.x = remap(health, 0, 8, 0, health_bar_bg.size.x)
@@ -350,58 +336,32 @@ func handle_ear_physics():
 		ceiling_ear_col_r.global_position = ceiling_ear_ray_r.get_collision_point() + Vector3(0,-0.066,0)
 	else: ceiling_ear_col_r.position.y = 2
 
-func jump_single(delta : float):
-	if _jump_wanted() and is_on_floor():
-		jump_buffer_timer = 0.0 # reset jump buffer when jump actually fires
-		move_state = MoveState.REGULAR
-		jumping = true
-		$Sound_Jump.play()
-		jump_init_speed = velocity.slide(Vector3.UP).length() * 0.25 + 4.0 #change the 42.0 if it's a double jump
-		
-		velocity = velocity.slide(Vector3.UP)
-		velocity += jump_init_speed * up_direction
-		start_anim("jump_simple_up")
-	# rising higher when holding jump after initial jump
-	elif Input.is_action_pressed("jump") and jumping and !falling:
-		jump_init_speed = clamp(jump_init_speed-jump_speed_deceleration*delta, 0.0, jump_init_speed)
-		velocity += jump_init_speed*delta * up_direction
-	# releasing jump during the jump-rising
-	elif jumping and !falling:
-			velocity.y = move_toward(velocity.y, 0, velocity.y*(jump_release_deceleration-1)/jump_release_deceleration*delta)
+func jump_single():
+	jump_state = JumpState.SINGLE
+	jump_init_speed = velocity.slide(Vector3.UP).length() * 0.25 + 4.0
+	velocity = velocity.slide(Vector3.UP) + jump_init_speed * up_direction
+	start_anim("jump_simple_up")
 
-func jump_sideFlip(_delta: float, direction : Vector3, velocity_plane : Vector3):
-	# TODO: change code to not scale with horizontal speed and instaed be a set jump height
-	if _jump_wanted() and is_on_floor():
-		jump_buffer_timer = 0.0 # reset jump buffer when jump actually fires
-		move_state = MoveState.REGULAR
-		jumping = true
-		$Sound_Jump.play()
-		jump_init_speed = 8.0 # does not scale with move speed
-		if direction: set_facing(yaw_of(direction))
-		else: direction = forward_direction
-		rotation.y = forward_rotation
-		var directional_speed : float
-		if velocity_plane.dot(direction) >= 0.0: 
-			directional_speed = clampf(velocity_plane.project(direction).length(), 0.0, INF)
-		velocity = velocity.slide(Vector3.UP)
-		velocity += jump_init_speed * up_direction
-		velocity = velocity.project(Vector3.UP) + forward_direction * directional_speed
-		start_anim("jump_sideFlip")
+func jump_sideFlip(direction : Vector3, velocity_plane : Vector3):
+	jump_state = JumpState.SIDE_FLIP
+	jump_init_speed = 8.0
+	if direction: set_facing(yaw_of(direction))
+	rotation.y = forward_rotation
+	var directional_speed : float
+	if velocity_plane.dot(direction) >= 0.0:  # the way it works right now is it kills the speed in opposite direction of the jump
+		directional_speed = clampf(velocity_plane.project(direction).length(), 0.0, INF)
+	velocity = jump_init_speed * up_direction + forward_direction * directional_speed
+	start_anim("jump_sideFlip")
 
-func jump_longJump(delta: float, direction : Vector3, velocity_plane : Vector3):
-	if _jump_wanted() and is_on_floor():
-		jump_buffer_timer = 0.0 # reset jump buffer when jump actually fires
-		move_state = MoveState.REGULAR
-		jumping = true
-		$Sound_Jump.play()
-		jump_init_speed = 3.0 # does not scale with move speed
-		var directional_speed := clampf(velocity_plane.project(forward_direction).length() * long_jump_speed_bonus, -long_jump_max_speed, long_jump_max_speed) 
-		velocity = velocity.slide(Vector3.UP)
-		velocity += jump_init_speed * up_direction
-		velocity = velocity.project(Vector3.UP) + forward_direction * directional_speed
-		# TODO: set gravity lower during slide_flip
-		#start_anim("jump_longJump") #TODO: make the actual animation
-		#TODO fix the direction the longJump goes to be more in the direction you're holding the stick, like mario 64
+func jump_longJump(direction : Vector3, velocity_plane : Vector3):
+	jump_state = JumpState.LONG_JUMP
+	jump_init_speed = 3.0
+	var directional_speed := clampf(velocity_plane.project(forward_direction).length() * long_jump_speed_bonus, -long_jump_max_speed, long_jump_max_speed) 
+	if direction == Vector3.ZERO: directional_speed = 0.0
+	velocity = jump_init_speed * up_direction + (velocity_plane + direction * directional_speed).limit_length(long_jump_max_speed)
+	# TODO: set gravity lower during slide_flip
+	start_anim("jump_longJump")
+	#TODO fix the direction the longJump goes to be more in the direction you're holding the stick, like mario 64
 
 func yaw_of(direction: Vector3) -> float:
 	return -PI/2 - Vector2(direction.x,direction.z).angle()
@@ -426,12 +386,12 @@ func _steer(delta, direction, input_strength, n, velocity_plane: Vector3, grip, 
 	else: 
 		if is_on_floor():
 			turn_rate = turn_speed_ground * delta * turn_mult
-		else: turn_rate = turn_speed_air * delta
+		else: turn_rate = turn_speed_air * delta * turn_mult
 	
 	set_facing(rotate_toward(rotation.y, yaw_of(direction), turn_rate))
 	
 	if !is_on_floor():
-		return _air_move(delta, direction*input_strength, velocity_plane)
+		return _air_move(delta, direction*input_strength, velocity_plane, turn_mult)
 	
 	var forward_plane := forward_direction.slide(n).normalized()
 	
@@ -468,7 +428,7 @@ func _steer(delta, direction, input_strength, n, velocity_plane: Vector3, grip, 
 	# should never reach here
 	#return Vector3.ZERO
 
-func _air_move(delta : float, stick : Vector3, velocity_plane : Vector3) \
+func _air_move(delta : float, stick : Vector3, velocity_plane : Vector3, turn_mult : float) \
 				-> Vector3: #returns velocity_plane
 	var target_speed := top_speed * stick.length()
 	var speed := velocity_plane.length()
@@ -486,7 +446,7 @@ func _air_move(delta : float, stick : Vector3, velocity_plane : Vector3) \
 	
 	# we scale side_accel with our speed so we don't appear to turn slower at high speeds.
 	# the 1.0 is there so we don't turn ultra slow when we're at low speeds
-	var side_accel := air_accel_side * maxf(speed/top_speed, 1.0)
+	var side_accel := air_accel_side * maxf(speed/top_speed, 1.0) * turn_mult
 	
 	var new_velocity_plane := move_dir * speed + across*side_accel * delta
 	
@@ -550,6 +510,7 @@ func start_anim(anim: String) -> void:
 func update_animation_parameters(input_strength: float) -> void:
 	var on_floor := is_on_floor()
 	var holding := input_strength > 0.0
+	var crouched := on_floor and move_state == MoveState.CROUCH
 	var regular := on_floor and move_state == MoveState.REGULAR
 	var skid := on_floor and move_state == MoveState.SKID
 	var stopped := !holding and velocity.length() <= skid_end_speed
@@ -557,6 +518,8 @@ func update_animation_parameters(input_strength: float) -> void:
 	# set conditions
 	set_anim_condition("idle", regular and !holding)
 	set_anim_condition("running", regular and holding)
+	set_anim_condition("crouching", crouched and stopped)
+	set_anim_condition("crawling", crouched and !stopped)
 	set_anim_condition("skidding", skid and !stopped)
 	set_anim_condition("skid_stopped", skid and stopped)
 	set_anim_condition("falling", air_time >= MIN_AIR_TIME and !on_floor and velocity.dot(up_direction) <= 0.0)
@@ -573,3 +536,31 @@ func _on_animation_tree_animation_finished(anim_name: StringName) -> void:
 	if anim_name == "Bunny-Version-1/death":
 		get_tree().paused = false
 		get_tree().change_scene_to_file("res://Scenes/menus/menu_game_over.tscn")
+
+func jump_start(direction:Vector3, velocity_plane:Vector3) -> void:
+	jump_buffer_timer = 0.0
+	$Sound_Jump.play()
+	var pushing_back := direction.dot(forward_direction) <= skid_threshold
+	if move_state == MoveState.CROUCH and velocity_plane.length() >= long_jump_velocity_threshold:
+		jump_longJump(direction, velocity_plane)
+	elif move_state == MoveState.TURN_AROUND or (move_state == MoveState.SKID and pushing_back):
+		jump_sideFlip(direction, velocity_plane)
+	else:
+		jump_single()
+
+	move_state = MoveState.REGULAR #since we are now airborne
+	
+
+func jump_rise(delta):
+	if Input.is_action_pressed("jump"):
+		jump_init_speed = maxf(jump_init_speed - jump_speed_deceleration * delta, 0.0)
+		velocity += jump_init_speed * delta * up_direction
+	else:
+		velocity.y = move_toward(velocity.y, 0, velocity.y*(jump_release_deceleration-1)/jump_release_deceleration*delta)
+
+func _get_jump_turn_mult() -> float:
+	match jump_state:
+		JumpState.SINGLE:    return 1.0
+		JumpState.SIDE_FLIP: return 0.4
+		JumpState.LONG_JUMP: return 0.2
+		_: return 1.0 # default

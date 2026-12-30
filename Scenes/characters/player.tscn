@@ -269,11 +269,26 @@ _surfaces = [{
 }]
 blend_shape_mode = 0
 
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kr51s"]
+animation = &"Bunny-Version-1/crawl"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_sga3c"]
+animation = &"Bunny-Version-1/crouch"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_erm7q"]
+animation = &"Bunny-Version-1/crouch_to_idle"
+
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ktxk4"]
 animation = &"Bunny-Version-1/death"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5cq8p"]
 animation = &"Bunny-Version-1/idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_mbfix"]
+animation = &"Bunny-Version-1/idle_to_crouch"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_m74w4"]
+animation = &"Bunny-Version-1/jump_longJump"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_fq1sf"]
 animation = &"Bunny-Version-1/jump_sideFlip"
@@ -433,17 +448,188 @@ advance_condition = &"running"
 advance_mode = 2
 advance_condition = &"running"
 
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_x7tds"]
+advance_mode = 2
+advance_condition = &"skidding"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_unpkw"]
+advance_mode = 2
+advance_condition = &"running"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_ktxk4"]
+advance_mode = 2
+advance_condition = &"idle"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_i6yae"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_6q445"]
+advance_mode = 2
+advance_condition = &"crouching"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_nf4tc"]
+advance_mode = 2
+advance_condition = &"crouching"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_slkyp"]
+xfade_time = 0.2
+advance_mode = 2
+advance_condition = &"crouching"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_c3mtg"]
+advance_mode = 2
+advance_condition = &"crouching"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_w3r3d"]
+advance_mode = 2
+advance_condition = &"crouching"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_d1jkh"]
+advance_mode = 2
+advance_condition = &"crouching"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_w3xxd"]
+advance_mode = 2
+advance_condition = &"crouching"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_nik4g"]
+advance_mode = 2
+advance_condition = &"crouching"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_56w8t"]
+advance_mode = 2
+advance_condition = &"crouching"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_vhrct"]
+advance_mode = 2
+advance_condition = &"crouching"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_bj3mq"]
+advance_mode = 2
+advance_condition = &"crawling"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_1ndlo"]
+advance_mode = 2
+advance_condition = &"crawling"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_h0c2d"]
+advance_mode = 2
+advance_condition = &"crawling"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_7ivc0"]
+advance_mode = 2
+advance_condition = &"crawling"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_rc8m1"]
+advance_mode = 2
+advance_condition = &"crawling"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_1p71s"]
+advance_mode = 2
+advance_condition = &"crawling"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_hyt4p"]
+advance_mode = 2
+advance_condition = &"crawling"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_5t4l1"]
+advance_mode = 2
+advance_condition = &"crawling"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_bb51t"]
+advance_mode = 2
+advance_condition = &"crawling"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_ry4hi"]
+advance_mode = 2
+advance_condition = &"crawling"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_28wr3"]
+advance_mode = 2
+advance_condition = &"crawling"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_xgu8w"]
+advance_mode = 2
+advance_condition = &"idle"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_7fvjq"]
+advance_mode = 2
+advance_condition = &"idle"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_wrvom"]
+advance_mode = 2
+advance_condition = &"idle"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_7yysr"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_l4tcx"]
+advance_mode = 2
+advance_condition = &"running"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_h7s1o"]
+advance_mode = 2
+advance_condition = &"running"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_qqhjw"]
+advance_mode = 2
+advance_condition = &"running"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_a3uja"]
+advance_mode = 2
+advance_condition = &"skidding"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_i3617"]
+advance_mode = 2
+advance_condition = &"skidding"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_kf7t8"]
+advance_mode = 2
+advance_condition = &"skidding"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_b3st6"]
+advance_mode = 2
+advance_condition = &"falling"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_y8p76"]
+advance_mode = 2
+advance_condition = &"falling"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_ajpdv"]
+advance_mode = 2
+advance_condition = &"falling"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_6ea55"]
+advance_mode = 2
+advance_condition = &"crouching"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_5rjp1"]
+advance_mode = 2
+advance_condition = &"crawling"
+
 [sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_8rw36"]
+states/Bunny-Version-1_crawl/node = SubResource("AnimationNodeAnimation_kr51s")
+states/Bunny-Version-1_crawl/position = Vector2(235.125, 663)
+states/Bunny-Version-1_crouch/node = SubResource("AnimationNodeAnimation_sga3c")
+states/Bunny-Version-1_crouch/position = Vector2(575, 437)
+states/Bunny-Version-1_crouch_to_idle/node = SubResource("AnimationNodeAnimation_erm7q")
+states/Bunny-Version-1_crouch_to_idle/position = Vector2(-121, 412.75)
 states/Bunny-Version-1_death/node = SubResource("AnimationNodeAnimation_ktxk4")
 states/Bunny-Version-1_death/position = Vector2(-25, -82)
 states/Bunny-Version-1_idle/node = SubResource("AnimationNodeAnimation_5cq8p")
 states/Bunny-Version-1_idle/position = Vector2(369.25, -19)
+states/Bunny-Version-1_idle_to_crouch/node = SubResource("AnimationNodeAnimation_mbfix")
+states/Bunny-Version-1_idle_to_crouch/position = Vector2(236.5, 437)
+states/Bunny-Version-1_jump_longJump/node = SubResource("AnimationNodeAnimation_m74w4")
+states/Bunny-Version-1_jump_longJump/position = Vector2(1527, -206.69531)
 states/Bunny-Version-1_jump_sideFlip/node = SubResource("AnimationNodeAnimation_fq1sf")
 states/Bunny-Version-1_jump_sideFlip/position = Vector2(1196, -209.75781)
 states/Bunny-Version-1_jump_simple_down/node = SubResource("AnimationNodeAnimation_tf8qx")
 states/Bunny-Version-1_jump_simple_down/position = Vector2(828.9844, -81.75)
 states/Bunny-Version-1_jump_simple_up/node = SubResource("AnimationNodeAnimation_5a6aj")
-states/Bunny-Version-1_jump_simple_up/position = Vector2(829.46875, -208.89063)
+states/Bunny-Version-1_jump_simple_up/position = Vector2(829.22656, -208.22656)
 states/Bunny-Version-1_run_to_skid/node = SubResource("AnimationNodeAnimation_sc2al")
 states/Bunny-Version-1_run_to_skid/position = Vector2(615.5, 186.125)
 states/Bunny-Version-1_skid/node = SubResource("AnimationNodeAnimation_2smwd")
@@ -451,13 +637,13 @@ states/Bunny-Version-1_skid/position = Vector2(926.5, 121.25)
 states/Bunny-Version-1_skid_to_idle/node = SubResource("AnimationNodeAnimation_ny3fl")
 states/Bunny-Version-1_skid_to_idle/position = Vector2(660, 4.5)
 states/Bunny-Version-1_skid_to_turnAround/node = SubResource("AnimationNodeAnimation_gul8o")
-states/Bunny-Version-1_skid_to_turnAround/position = Vector2(277.125, 295)
+states/Bunny-Version-1_skid_to_turnAround/position = Vector2(259.125, 337)
 states/End/position = Vector2(1309, 64.75)
 states/Start/position = Vector2(139, 75)
 states/walking/node = SubResource("AnimationNodeBlendSpace1D_m74w4")
-states/walking/position = Vector2(288.5, 186.26172)
-transitions = ["Start", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_2smwd"), "Bunny-Version-1_skid", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_5a6aj"), "Bunny-Version-1_skid_to_turnAround", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_rolin"), "Bunny-Version-1_idle", "Bunny-Version-1_skid", SubResource("AnimationNodeStateMachineTransition_5cq8p"), "Bunny-Version-1_idle", "Bunny-Version-1_jump_simple_down", SubResource("AnimationNodeStateMachineTransition_m74w4"), "Bunny-Version-1_run_to_skid", "Bunny-Version-1_skid", SubResource("AnimationNodeStateMachineTransition_kr51s"), "Bunny-Version-1_run_to_skid", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_2si0u"), "Bunny-Version-1_run_to_skid", "Bunny-Version-1_skid_to_idle", SubResource("AnimationNodeStateMachineTransition_mbfix"), "Bunny-Version-1_skid_to_idle", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_7yfyf"), "Bunny-Version-1_skid", "Bunny-Version-1_skid_to_idle", SubResource("AnimationNodeStateMachineTransition_pg3sj"), "Bunny-Version-1_run_to_skid", "Bunny-Version-1_jump_simple_down", SubResource("AnimationNodeStateMachineTransition_7jj40"), "Bunny-Version-1_skid", "Bunny-Version-1_jump_simple_down", SubResource("AnimationNodeStateMachineTransition_kuvkg"), "Bunny-Version-1_skid_to_turnAround", "Bunny-Version-1_jump_simple_down", SubResource("AnimationNodeStateMachineTransition_3wv53"), "Bunny-Version-1_jump_simple_up", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_1b4vd"), "Bunny-Version-1_jump_simple_up", "Bunny-Version-1_jump_simple_down", SubResource("AnimationNodeStateMachineTransition_jkbfr"), "Bunny-Version-1_jump_simple_down", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_gq4cg"), "Bunny-Version-1_jump_simple_down", "Bunny-Version-1_skid", SubResource("AnimationNodeStateMachineTransition_xj15x"), "Bunny-Version-1_jump_sideFlip", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_exn5i"), "Bunny-Version-1_jump_sideFlip", "Bunny-Version-1_skid", SubResource("AnimationNodeStateMachineTransition_sar40"), "Bunny-Version-1_jump_sideFlip", "Bunny-Version-1_jump_simple_down", SubResource("AnimationNodeStateMachineTransition_yw0h4"), "walking", "Bunny-Version-1_run_to_skid", SubResource("AnimationNodeStateMachineTransition_sc2al"), "walking", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_tf8qx"), "Bunny-Version-1_run_to_skid", "walking", SubResource("AnimationNodeStateMachineTransition_erm7q"), "Bunny-Version-1_idle", "walking", SubResource("AnimationNodeStateMachineTransition_gul8o"), "walking", "Bunny-Version-1_jump_simple_down", SubResource("AnimationNodeStateMachineTransition_sga3c"), "Bunny-Version-1_skid_to_turnAround", "walking", SubResource("AnimationNodeStateMachineTransition_fq1sf"), "Bunny-Version-1_jump_simple_down", "walking", SubResource("AnimationNodeStateMachineTransition_ilfw8"), "Bunny-Version-1_jump_simple_up", "walking", SubResource("AnimationNodeStateMachineTransition_61i1p"), "Bunny-Version-1_skid", "walking", SubResource("AnimationNodeStateMachineTransition_ny3fl"), "Bunny-Version-1_jump_sideFlip", "walking", SubResource("AnimationNodeStateMachineTransition_eaw7w")]
-graph_offset = Vector2(192, -115)
+states/walking/position = Vector2(221.5, 186.19336)
+transitions = ["Start", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_2smwd"), "Bunny-Version-1_skid", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_5a6aj"), "Bunny-Version-1_skid_to_turnAround", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_rolin"), "Bunny-Version-1_idle", "Bunny-Version-1_skid", SubResource("AnimationNodeStateMachineTransition_5cq8p"), "Bunny-Version-1_idle", "Bunny-Version-1_jump_simple_down", SubResource("AnimationNodeStateMachineTransition_m74w4"), "Bunny-Version-1_run_to_skid", "Bunny-Version-1_skid", SubResource("AnimationNodeStateMachineTransition_kr51s"), "Bunny-Version-1_run_to_skid", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_2si0u"), "Bunny-Version-1_run_to_skid", "Bunny-Version-1_skid_to_idle", SubResource("AnimationNodeStateMachineTransition_mbfix"), "Bunny-Version-1_skid_to_idle", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_7yfyf"), "Bunny-Version-1_skid", "Bunny-Version-1_skid_to_idle", SubResource("AnimationNodeStateMachineTransition_pg3sj"), "Bunny-Version-1_run_to_skid", "Bunny-Version-1_jump_simple_down", SubResource("AnimationNodeStateMachineTransition_7jj40"), "Bunny-Version-1_skid", "Bunny-Version-1_jump_simple_down", SubResource("AnimationNodeStateMachineTransition_kuvkg"), "Bunny-Version-1_skid_to_turnAround", "Bunny-Version-1_jump_simple_down", SubResource("AnimationNodeStateMachineTransition_3wv53"), "Bunny-Version-1_jump_simple_up", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_1b4vd"), "Bunny-Version-1_jump_simple_up", "Bunny-Version-1_jump_simple_down", SubResource("AnimationNodeStateMachineTransition_jkbfr"), "Bunny-Version-1_jump_simple_down", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_gq4cg"), "Bunny-Version-1_jump_simple_down", "Bunny-Version-1_skid", SubResource("AnimationNodeStateMachineTransition_xj15x"), "Bunny-Version-1_jump_sideFlip", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_exn5i"), "Bunny-Version-1_jump_sideFlip", "Bunny-Version-1_skid", SubResource("AnimationNodeStateMachineTransition_sar40"), "Bunny-Version-1_jump_sideFlip", "Bunny-Version-1_jump_simple_down", SubResource("AnimationNodeStateMachineTransition_yw0h4"), "walking", "Bunny-Version-1_run_to_skid", SubResource("AnimationNodeStateMachineTransition_sc2al"), "walking", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_tf8qx"), "Bunny-Version-1_run_to_skid", "walking", SubResource("AnimationNodeStateMachineTransition_erm7q"), "Bunny-Version-1_idle", "walking", SubResource("AnimationNodeStateMachineTransition_gul8o"), "walking", "Bunny-Version-1_jump_simple_down", SubResource("AnimationNodeStateMachineTransition_sga3c"), "Bunny-Version-1_skid_to_turnAround", "walking", SubResource("AnimationNodeStateMachineTransition_fq1sf"), "Bunny-Version-1_jump_simple_down", "walking", SubResource("AnimationNodeStateMachineTransition_ilfw8"), "Bunny-Version-1_jump_simple_up", "walking", SubResource("AnimationNodeStateMachineTransition_61i1p"), "Bunny-Version-1_skid", "walking", SubResource("AnimationNodeStateMachineTransition_ny3fl"), "Bunny-Version-1_jump_sideFlip", "walking", SubResource("AnimationNodeStateMachineTransition_eaw7w"), "Bunny-Version-1_jump_longJump", "Bunny-Version-1_skid", SubResource("AnimationNodeStateMachineTransition_x7tds"), "Bunny-Version-1_jump_longJump", "walking", SubResource("AnimationNodeStateMachineTransition_unpkw"), "Bunny-Version-1_jump_longJump", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_ktxk4"), "Bunny-Version-1_idle_to_crouch", "Bunny-Version-1_crouch", SubResource("AnimationNodeStateMachineTransition_i6yae"), "Bunny-Version-1_idle", "Bunny-Version-1_idle_to_crouch", SubResource("AnimationNodeStateMachineTransition_6q445"), "walking", "Bunny-Version-1_crouch", SubResource("AnimationNodeStateMachineTransition_nf4tc"), "Bunny-Version-1_crawl", "Bunny-Version-1_crouch", SubResource("AnimationNodeStateMachineTransition_slkyp"), "Bunny-Version-1_run_to_skid", "Bunny-Version-1_crouch", SubResource("AnimationNodeStateMachineTransition_c3mtg"), "Bunny-Version-1_skid", "Bunny-Version-1_crouch", SubResource("AnimationNodeStateMachineTransition_w3r3d"), "Bunny-Version-1_skid_to_idle", "Bunny-Version-1_crouch", SubResource("AnimationNodeStateMachineTransition_d1jkh"), "Bunny-Version-1_jump_simple_down", "Bunny-Version-1_crouch", SubResource("AnimationNodeStateMachineTransition_w3xxd"), "Bunny-Version-1_jump_simple_up", "Bunny-Version-1_crouch", SubResource("AnimationNodeStateMachineTransition_nik4g"), "Bunny-Version-1_jump_sideFlip", "Bunny-Version-1_crouch", SubResource("AnimationNodeStateMachineTransition_56w8t"), "Bunny-Version-1_jump_longJump", "Bunny-Version-1_crouch", SubResource("AnimationNodeStateMachineTransition_vhrct"), "Bunny-Version-1_crouch", "Bunny-Version-1_crawl", SubResource("AnimationNodeStateMachineTransition_bj3mq"), "Bunny-Version-1_idle_to_crouch", "Bunny-Version-1_crawl", SubResource("AnimationNodeStateMachineTransition_1ndlo"), "walking", "Bunny-Version-1_crawl", SubResource("AnimationNodeStateMachineTransition_h0c2d"), "Bunny-Version-1_idle", "Bunny-Version-1_crawl", SubResource("AnimationNodeStateMachineTransition_7ivc0"), "Bunny-Version-1_run_to_skid", "Bunny-Version-1_crawl", SubResource("AnimationNodeStateMachineTransition_rc8m1"), "Bunny-Version-1_skid", "Bunny-Version-1_crawl", SubResource("AnimationNodeStateMachineTransition_1p71s"), "Bunny-Version-1_skid_to_idle", "Bunny-Version-1_crawl", SubResource("AnimationNodeStateMachineTransition_hyt4p"), "Bunny-Version-1_jump_simple_down", "Bunny-Version-1_crawl", SubResource("AnimationNodeStateMachineTransition_5t4l1"), "Bunny-Version-1_jump_simple_up", "Bunny-Version-1_crawl", SubResource("AnimationNodeStateMachineTransition_bb51t"), "Bunny-Version-1_jump_sideFlip", "Bunny-Version-1_crawl", SubResource("AnimationNodeStateMachineTransition_ry4hi"), "Bunny-Version-1_jump_longJump", "Bunny-Version-1_crawl", SubResource("AnimationNodeStateMachineTransition_28wr3"), "Bunny-Version-1_idle_to_crouch", "Bunny-Version-1_crouch_to_idle", SubResource("AnimationNodeStateMachineTransition_xgu8w"), "Bunny-Version-1_crouch", "Bunny-Version-1_crouch_to_idle", SubResource("AnimationNodeStateMachineTransition_7fvjq"), "Bunny-Version-1_crawl", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_wrvom"), "Bunny-Version-1_crouch_to_idle", "Bunny-Version-1_idle", SubResource("AnimationNodeStateMachineTransition_7yysr"), "Bunny-Version-1_idle_to_crouch", "walking", SubResource("AnimationNodeStateMachineTransition_l4tcx"), "Bunny-Version-1_crouch", "walking", SubResource("AnimationNodeStateMachineTransition_h7s1o"), "Bunny-Version-1_crawl", "walking", SubResource("AnimationNodeStateMachineTransition_qqhjw"), "Bunny-Version-1_idle_to_crouch", "Bunny-Version-1_skid", SubResource("AnimationNodeStateMachineTransition_a3uja"), "Bunny-Version-1_crouch", "Bunny-Version-1_skid", SubResource("AnimationNodeStateMachineTransition_i3617"), "Bunny-Version-1_crawl", "Bunny-Version-1_skid", SubResource("AnimationNodeStateMachineTransition_kf7t8"), "Bunny-Version-1_idle_to_crouch", "Bunny-Version-1_jump_simple_down", SubResource("AnimationNodeStateMachineTransition_b3st6"), "Bunny-Version-1_crouch", "Bunny-Version-1_jump_simple_down", SubResource("AnimationNodeStateMachineTransition_y8p76"), "Bunny-Version-1_crawl", "Bunny-Version-1_jump_simple_down", SubResource("AnimationNodeStateMachineTransition_ajpdv"), "Bunny-Version-1_skid_to_turnAround", "Bunny-Version-1_idle_to_crouch", SubResource("AnimationNodeStateMachineTransition_6ea55"), "Bunny-Version-1_skid_to_turnAround", "Bunny-Version-1_crawl", SubResource("AnimationNodeStateMachineTransition_5rjp1")]
+graph_offset = Vector2(-154, 500)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_twm3q"]
 shader = ExtResource("8_fgiwp")
@@ -512,23 +698,23 @@ bones/2/name = "ik.arm.L"
 bones/2/parent = 1
 bones/2/rest = Transform3D(0.0010186433, 0.99941796, 0.034098152, -0.9995541, 6.879735e-08, 0.029858517, 0.029841136, -0.034113366, 0.9989723, 0.35839662, 0.15110871, -0.012233277)
 bones/2/enabled = true
-bones/2/position = Vector3(0.14548264, 0.1596309, 0.11760185)
-bones/2/rotation = Quaternion(0.67961925, -0.20578781, -0.70353234, 0.028484046)
+bones/2/position = Vector3(0.15302001, 0.10926548, 0.114147745)
+bones/2/rotation = Quaternion(0.6606196, -0.16688752, -0.73152894, -0.02440694)
 bones/2/scale = Vector3(0.99999994, 1, 0.99999994)
 bones/2/skin_scale = Vector3(1, 1, 1)
 bones/3/name = "ik.arm.R"
 bones/3/parent = 1
 bones/3/rest = Transform3D(-0.0010186433, -0.99941796, 0.034098152, 0.9995541, -6.847483e-08, 0.029858528, -0.029841147, 0.034113366, 0.9989723, -0.35839662, 0.15110871, 0.012233204)
 bones/3/enabled = true
-bones/3/position = Vector3(-0.13712512, 0.1596309, 0.12724817)
-bones/3/rotation = Quaternion(0.7032235, 0.20663981, 0.67993873, 0.021447271)
+bones/3/position = Vector3(-0.14488047, 0.10926548, 0.12431607)
+bones/3/rotation = Quaternion(0.68518996, 0.16595775, 0.7085674, -0.030085862)
 bones/3/scale = Vector3(0.99999994, 1, 0.99999994)
 bones/3/skin_scale = Vector3(1, 1, 1)
 bones/4/name = "spine"
 bones/4/parent = 1
 bones/4/rest = Transform3D(0.99997, 0.005475437, -0.0054781144, -0.0054743267, 0.999985, 0.00021766798, 0.0054792236, -0.00018767247, 0.999985, 0, -2.9802322e-08, 0)
 bones/4/enabled = true
-bones/4/position = Vector3(-2.2345635e-06, -0.0016839171, 7.658771e-08)
+bones/4/position = Vector3(-3.447177e-05, -0.025976796, 1.1815284e-06)
 bones/4/rotation = Quaternion(-0.00010133588, -0.002739355, -0.0027374618, 0.9999925)
 bones/4/scale = Vector3(1, 1, 1)
 bones/4/skin_scale = Vector3(1, 1, 1)
@@ -625,7 +811,7 @@ bones/16/parent = 5
 bones/16/rest = Transform3D(-0.5265906, 0.8487914, 0.04749567, -0.849737, -0.5272069, 0.00053078803, 0.025490575, -0.040079318, 0.9988713, -1.3110683e-11, 0.07140514, 7.4757475e-13)
 bones/16/enabled = true
 bones/16/position = Vector3(-1.3110683e-11, 0.07140514, 7.4757475e-13)
-bones/16/rotation = Quaternion(0.014213045, -0.01634357, 0.78822577, -0.615005)
+bones/16/rotation = Quaternion(0.013695614, -0.015952626, 0.8050347, -0.59285504)
 bones/16/scale = Vector3(1.0000001, 1.0000001, 1)
 bones/16/skin_scale = Vector3(1, 1, 1)
 bones/17/name = "upper_arm.L"
@@ -633,7 +819,7 @@ bones/17/parent = 16
 bones/17/rest = Transform3D(0.8133489, -0.5152149, -0.27021694, 0.4827866, 0.85690266, -0.18065152, 0.324624, 0.016475582, 0.9456996, -2.1430878e-08, 0.1285775, 7.2759576e-11)
 bones/17/enabled = true
 bones/17/position = Vector3(-2.1430878e-08, 0.1285775, 7.2759576e-11)
-bones/17/rotation = Quaternion(0.2060369, 0.0902845, -0.4049836, 0.88622)
+bones/17/rotation = Quaternion(0.13834716, 0.1504935, -0.34738338, 0.9151703)
 bones/17/scale = Vector3(0.9999999, 1.0000001, 0.99999994)
 bones/17/skin_scale = Vector3(1, 1, 1)
 bones/18/name = "forearm.L"
@@ -641,7 +827,7 @@ bones/18/parent = 17
 bones/18/rest = Transform3D(0.98291063, -0.01670251, 0.18332365, 0.015436885, 0.9998462, 0.008328756, -0.18343455, -0.005356479, 0.98301727, 3.4153345e-08, 0.124622986, -6.1263563e-09)
 bones/18/enabled = true
 bones/18/position = Vector3(3.4153345e-08, 0.124622986, -6.1263563e-09)
-bones/18/rotation = Quaternion(0.83042306, -0.3045998, -0.21937951, 0.41169062)
+bones/18/rotation = Quaternion(0.8208171, -0.31429902, -0.2168418, 0.42479986)
 bones/18/scale = Vector3(0.99999994, 0.9999996, 0.99999964)
 bones/18/skin_scale = Vector3(1, 1, 1)
 bones/19/name = "hand.L"
@@ -649,7 +835,7 @@ bones/19/parent = 18
 bones/19/rest = Transform3D(0.9931576, 0.000374034, 0.11678133, -0.0001501569, 0.9999981, -0.0019258546, -0.116781846, 0.0018951414, 0.9931558, -1.0492515e-08, 0.12392783, 5.0066005e-09)
 bones/19/enabled = true
 bones/19/position = Vector3(-1.0492515e-08, 0.12392783, 5.0066005e-09)
-bones/19/rotation = Quaternion(-0.7209994, 0.37086776, -0.36576167, 0.45698518)
+bones/19/rotation = Quaternion(-0.6846386, 0.35666546, -0.37257442, 0.5150224)
 bones/19/scale = Vector3(1.0000005, 1.0000002, 0.99999994)
 bones/19/skin_scale = Vector3(1, 1, 1)
 bones/20/name = "shoulder.R"
@@ -657,7 +843,7 @@ bones/20/parent = 5
 bones/20/rest = Transform3D(-0.5269568, -0.84930176, 0.03167853, 0.84973705, -0.52720696, 0.0005308177, 0.01625032, 0.027198134, 0.999498, -0.001633777, 0.07140514, 6.4729276e-05)
 bones/20/enabled = true
 bones/20/position = Vector3(-0.001633777, 0.07140514, 6.4729276e-05)
-bones/20/rotation = Quaternion(0.017002646, 0.00801628, 0.7881705, 0.6151699)
+bones/20/rotation = Quaternion(0.018185114, 0.0075300406, 0.80494577, 0.5930218)
 bones/20/scale = Vector3(1.0000002, 1.0000001, 1)
 bones/20/skin_scale = Vector3(1, 1, 1)
 bones/21/name = "upper_arm.R"
@@ -665,7 +851,7 @@ bones/21/parent = 20
 bones/21/rest = Transform3D(0.81334877, 0.5152149, 0.27021697, -0.48278663, 0.85690254, -0.18065158, -0.324624, 0.016475588, 0.94569963, 3.6332494e-08, 0.1285775, 8.731149e-11)
 bones/21/enabled = true
 bones/21/position = Vector3(3.6332494e-08, 0.1285775, 8.731149e-11)
-bones/21/rotation = Quaternion(0.20604911, -0.09029253, 0.40499094, 0.88621294)
+bones/21/rotation = Quaternion(0.1385166, -0.15060876, 0.34749943, 0.9150816)
 bones/21/scale = Vector3(0.9999997, 1.0000001, 1.0000002)
 bones/21/skin_scale = Vector3(1, 1, 1)
 bones/22/name = "forearm.R"
@@ -673,7 +859,7 @@ bones/22/parent = 21
 bones/22/rest = Transform3D(0.98291063, 0.016702432, -0.18332362, -0.0154368, 0.9998462, 0.008328785, 0.18343452, -0.0053565227, 0.9830172, -2.480374e-08, 0.124622956, -1.4289981e-08)
 bones/22/enabled = true
 bones/22/position = Vector3(-2.480374e-08, 0.124622956, -1.4289981e-08)
-bones/22/rotation = Quaternion(0.8304244, 0.30459836, 0.21937996, 0.41168854)
+bones/22/rotation = Quaternion(0.82084954, 0.31426704, 0.21685047, 0.42475647)
 bones/22/scale = Vector3(0.99999994, 0.9999995, 0.9999995)
 bones/22/skin_scale = Vector3(1, 1, 1)
 bones/23/name = "hand.R"
@@ -681,7 +867,7 @@ bones/23/parent = 22
 bones/23/rest = Transform3D(0.99315757, -0.00037403277, -0.11678134, 0.00015015555, 0.99999815, -0.001925855, 0.116781846, 0.001895142, 0.9931558, -1.9109004e-08, 0.12392779, -4.1827413e-09)
 bones/23/enabled = true
 bones/23/position = Vector3(-1.9109004e-08, 0.12392779, -4.1827413e-09)
-bones/23/rotation = Quaternion(-0.7210095, -0.37086838, 0.3657467, 0.45698076)
+bones/23/rotation = Quaternion(-0.6848006, -0.3566562, 0.3723514, 0.5149747)
 bones/23/scale = Vector3(1.0000002, 1, 1)
 bones/23/skin_scale = Vector3(1, 1, 1)
 bones/24/name = "hip.L"
@@ -697,7 +883,7 @@ bones/25/parent = 24
 bones/25/rest = Transform3D(0.9520614, 0.023865046, -0.30497453, 0.28135866, -0.45961607, 0.8423718, -0.12006796, -0.88779694, -0.4442974, 7.177574e-10, 0.08265752, -2.1697674e-10)
 bones/25/enabled = true
 bones/25/position = Vector3(7.177574e-10, 0.08265752, -2.1697674e-10)
-bones/25/rotation = Quaternion(-0.6425119, -0.40266728, 0.5585536, 0.3362373)
+bones/25/rotation = Quaternion(-0.6822006, -0.52787733, 0.43330956, 0.26113355)
 bones/25/scale = Vector3(1, 0.9999999, 0.99999934)
 bones/25/skin_scale = Vector3(1, 1, 1)
 bones/26/name = "shin.L"
@@ -705,7 +891,7 @@ bones/26/parent = 25
 bones/26/rest = Transform3D(-0.33894408, 0.020380348, 0.94058585, 0.06431239, 0.9979286, 0.0015524048, -0.9386059, 0.0610175, -0.33955276, 1.0150671e-09, 0.12066802, 3.702977e-09)
 bones/26/enabled = true
 bones/26/position = Vector3(1.0150671e-09, 0.12066802, 3.702977e-09)
-bones/26/rotation = Quaternion(0.0782197, 0.8145755, 0.0752734, 0.5698092)
+bones/26/rotation = Quaternion(0.14070743, 0.75349754, 0.40452227, 0.49880308)
 bones/26/scale = Vector3(0.9999997, 0.9999998, 0.9999999)
 bones/26/skin_scale = Vector3(1, 1, 1)
 bones/27/name = "foot.L"
@@ -713,7 +899,7 @@ bones/27/parent = 26
 bones/27/rest = Transform3D(0.8368673, -0.024131553, -0.5468738, -0.54703313, 5.2472142e-08, -0.837111, 0.02020082, 0.9997087, -0.013200715, -3.9935717e-09, 0.15286939, -2.3886582e-10)
 bones/27/enabled = true
 bones/27/position = Vector3(-3.9935717e-09, 0.15286939, -2.3886582e-10)
-bones/27/rotation = Quaternion(0.47275567, 0.2018239, -0.5684066, 0.6424042)
+bones/27/rotation = Quaternion(0.5835218, 0.16790035, -0.58794737, 0.53444344)
 bones/27/scale = Vector3(0.9999993, 1.0000007, 0.9999998)
 bones/27/skin_scale = Vector3(1, 1, 1)
 bones/28/name = "hip.R"
@@ -729,7 +915,7 @@ bones/29/parent = 28
 bones/29/rest = Transform3D(0.9520613, -0.023865169, 0.30497462, -0.2813587, -0.4596163, 0.8423719, 0.120067924, -0.88779694, -0.44429767, -8.4205176e-10, 0.08265752, -1.1417671e-08)
 bones/29/enabled = true
 bones/29/position = Vector3(-8.4205176e-10, 0.08265752, -1.1417671e-08)
-bones/29/rotation = Quaternion(-0.6425215, 0.40265897, -0.55855054, 0.336234)
+bones/29/rotation = Quaternion(-0.68233424, 0.52774197, -0.43330446, 0.26106647)
 bones/29/scale = Vector3(0.99999934, 0.99999994, 1.0000005)
 bones/29/skin_scale = Vector3(1, 1, 1)
 bones/30/name = "shin.R"
@@ -737,7 +923,7 @@ bones/30/parent = 29
 bones/30/rest = Transform3D(-0.33894432, -0.02038033, -0.9405857, -0.06431238, 0.99792856, 0.0015524402, 0.9386056, 0.0610175, -0.33955297, 7.953731e-10, 0.12066804, 7.3321194e-09)
 bones/30/enabled = true
 bones/30/position = Vector3(7.953731e-10, 0.12066804, 7.3321194e-09)
-bones/30/rotation = Quaternion(0.07822208, -0.8145752, -0.07527547, 0.56980896)
+bones/30/rotation = Quaternion(0.14070687, -0.75349844, -0.40452063, 0.4988034)
 bones/30/scale = Vector3(0.9999999, 0.9999999, 1.0000004)
 bones/30/skin_scale = Vector3(1, 1, 1)
 bones/31/name = "foot.R"
@@ -745,7 +931,7 @@ bones/31/parent = 30
 bones/31/rest = Transform3D(0.8368672, 0.024131712, 0.54687387, 0.54703313, 3.668143e-08, -0.8371111, -0.020200938, 0.9997089, -0.013200815, 4.08083e-09, 0.15286937, -1.5583312e-10)
 bones/31/enabled = true
 bones/31/position = Vector3(4.08083e-09, 0.15286937, -1.5583312e-10)
-bones/31/rotation = Quaternion(0.4727654, -0.2018216, 0.5683992, 0.64240426)
+bones/31/rotation = Quaternion(0.5836647, -0.16785774, 0.5878122, 0.53444946)
 bones/31/scale = Vector3(1.0000005, 0.9999998, 0.9999999)
 bones/31/skin_scale = Vector3(1, 1, 1)
 bones/32/name = "tail_2"
@@ -760,16 +946,16 @@ bones/33/name = "target.arm.L"
 bones/33/parent = 1
 bones/33/rest = Transform3D(0.31186047, -0.034113534, 0.9495153, -0.95006824, 2.477496e-08, 0.31204212, -0.010644882, -0.999418, -0.032410175, 0.23213127, 0.15109724, -0.07860781)
 bones/33/enabled = true
-bones/33/position = Vector3(0.31548232, 0.15972507, -0.15851602)
-bones/33/rotation = Quaternion(0.22590615, 0.58365273, -0.71210295, -0.3181593)
+bones/33/position = Vector3(0.2831707, 0.17613287, -0.15712826)
+bones/33/rotation = Quaternion(0.11221917, 0.64633983, -0.73267514, -0.1812148)
 bones/33/scale = Vector3(0.99999994, 1, 0.99999994)
 bones/33/skin_scale = Vector3(1, 1, 1)
 bones/34/name = "target.arm.R"
 bones/34/parent = 1
 bones/34/rest = Transform3D(0.31186056, -0.034113497, -0.9495153, 0.95006824, 0, 0.31204224, -0.010644853, -0.999418, 0.032410145, -0.23695101, 0.15109724, -0.06259652)
 bones/34/enabled = true
-bones/34/position = Vector3(-0.32555676, 0.15972507, -0.13663529)
-bones/34/rotation = Quaternion(0.25006706, -0.5941667, 0.7039819, -0.2980637)
+bones/34/position = Vector3(-0.2932257, 0.17613287, -0.137454)
+bones/34/rotation = Quaternion(0.13714805, -0.6521454, 0.7284207, -0.15906045)
 bones/34/scale = Vector3(1, 1, 1)
 bones/34/skin_scale = Vector3(1, 1, 1)
 bones/35/name = "heel.L"
@@ -792,7 +978,7 @@ bones/37/name = "target.leg.L"
 bones/37/parent = 35
 bones/37/rest = Transform3D(0.9250228, 0.0027146456, 0.37990192, -0.0034762532, 0.9999932, 0.0013187269, -0.37989572, -0.0025404883, 0.9250258, 0.1193696, 0.16407356, -0.11717236)
 bones/37/enabled = true
-bones/37/position = Vector3(0.11814009, 0.16415028, -0.11665973)
+bones/37/position = Vector3(0.10040251, 0.16525747, -0.109264165)
 bones/37/rotation = Quaternion(-0.0009834137, 0.1936133, -0.0015775784, 0.9810762)
 bones/37/scale = Vector3(1, 1.0000001, 1)
 bones/37/skin_scale = Vector3(1, 1, 1)
@@ -816,7 +1002,7 @@ bones/40/name = "target.leg.R"
 bones/40/parent = 38
 bones/40/rest = Transform3D(0.9250228, -0.0027146456, -0.37990192, 0.0034762532, 0.9999932, 0.0013187269, 0.37989572, -0.0025404883, 0.9250258, -0.1193696, 0.16407356, -0.11717236)
 bones/40/enabled = true
-bones/40/position = Vector3(-0.11814009, 0.16415028, -0.11665973)
+bones/40/position = Vector3(-0.10040251, 0.16525747, -0.109264165)
 bones/40/rotation = Quaternion(-0.0009834137, -0.1936133, 0.0015775784, 0.9810762)
 bones/40/scale = Vector3(1, 1.0000001, 1)
 bones/40/skin_scale = Vector3(1, 1, 1)
@@ -852,7 +1038,7 @@ settings/0/enable_all_child_collisions = true
 settings/0/exclude_collision_count = 0
 
 [node name="head_ear_col_L" type="SpringBoneCollisionSphere3D" parent="CollisionShape3D/Armature/Skeleton3D/ear_spring_sim_L" unique_id=540771184]
-transform = Transform3D(0.99921614, 4.647518e-10, -0.039588235, -1.2054557e-09, 1, 1.1840102e-11, 0.03958824, 4.3655694e-11, 0.9992161, -0.0991847, 0.6856413, 0.07499992)
+transform = Transform3D(0.99921614, 4.647518e-10, -0.039588235, -1.2054557e-09, 1, 1.1840102e-11, 0.03958824, 4.3655694e-11, 0.9992161, -0.09921695, 0.66134846, 0.07499993)
 bone_name = "head_2"
 bone = 7
 position_offset = Vector3(0, 0.155, 0)
@@ -897,7 +1083,7 @@ settings/0/enable_all_child_collisions = true
 settings/0/exclude_collision_count = 0
 
 [node name="head_ear_col_R" type="SpringBoneCollisionSphere3D" parent="CollisionShape3D/Armature/Skeleton3D/ear_spring_sim_R" unique_id=525864176]
-transform = Transform3D(0.99921614, 4.647518e-10, -0.039588235, -1.2054557e-09, 1, 1.1840102e-11, 0.03958824, 4.3655694e-11, 0.9992161, 0.1008153, 0.6856413, 0.074999906)
+transform = Transform3D(0.99921614, 4.647518e-10, -0.039588235, -1.2054557e-09, 1, 1.1840102e-11, 0.03958824, 4.3655694e-11, 0.9992161, 0.10078305, 0.66134846, 0.07499991)
 bone_name = "head_2"
 bone = 7
 position_offset = Vector3(0, 0.155, 0)
@@ -992,6 +1178,8 @@ color = Color(1, 0.21928397, 0.68072927, 1)
 root_node = NodePath("../CollisionShape3D")
 tree_root = SubResource("AnimationNodeStateMachine_8rw36")
 anim_player = NodePath("../AnimationPlayer")
+parameters/conditions/crawling = false
+parameters/conditions/crouching = false
 parameters/conditions/falling = false
 parameters/conditions/idle = false
 parameters/conditions/running = false
